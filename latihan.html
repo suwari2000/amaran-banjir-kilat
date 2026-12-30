@@ -1,0 +1,29 @@
+<!doctype html><html lang="ms"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Siaga banjir kilat | Kampung Kasipillay</title>
+<style>
+body{margin:auto;max-width:740px;background:#edf5f3;color:#103b42;font:17px/1.55 system-ui;padding:5vw}header,section{padding:clamp(18px,4vw,36px);border-radius:18px;margin-bottom:18px;background:white}header{background:#073f48;color:white}b{color:#ffe39b}h1{line-height:1.1;margin:12px 0}h2{margin:0}label{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #dae6e3}input{width:22px;height:22px;flex:none;accent-color:#087769}a,button{display:inline-block;background:#08695e;color:white;padding:10px 15px;margin:5px 2px;border-radius:9px;border:0;font:inherit}header a{background:white;color:#073f48}output{display:block;margin-top:15px;font-weight:bold}@media print{button{display:none}section{break-inside:avoid}*{color:black!important}}
+</style>
+<header><b>LATIHAN • TIADA DATA LANGSUNG</b>
+<h1>Siaga banjir kilat</h1>Kampung Kasipillay · Kuala Lumpur
+<p>Ini contoh latihan komuniti. Risiko semasa tidak diketahui. Semak amaran rasmi dan ikut arahan pihak berkuasa.</p>
+<a href="https://publicinfobanjir.water.gov.my/">JPS Public InfoBanjir</a> <a href="https://www.met.gov.my/">MET Malaysia</a></header>
+<section><h2>Jika air naik cepat</h2><p>Bergerak ke tempat tinggi melalui laluan selamat. Jangan redah air banjir dengan berjalan kaki atau kenderaan. Jangan tunggu senarai ini selesai. Jika terperangkap, beritahu penyelamat lokasi tepat dan bilangan orang.</p><a href="tel:999">Kecemasan · 999</a></section>
+<form><section><h2>Penghuni</h2>
+<label><input type="checkbox">Kenal pasti dua laluan ke tempat tinggi dan tempat berkumpul keluarga. Semak sama ada laluan masih selamat.</label>
+<label><input type="checkbox">Tetapkan siapa yang membantu kanak-kanak, warga emas dan orang kurang upaya.</label>
+<label><input type="checkbox">Sediakan ubat, air minum, telefon bercas dan dokumen dalam beg kalis air.</label>
+<label><input type="checkbox">Apabila diarahkan berpindah, ikut laluan yang disahkan dan maklumkan keluarga apabila selamat.</label></section>
+<section><h2>Agensi dan penyelaras komuniti</h2>
+<label><input type="checkbox">Tetapkan pegawai bertugas dan pengganti. Catat masa semakan terakhir JPS dan MET serta masa semakan seterusnya.</label>
+<label><input type="checkbox">Sahkan laluan, pengangkutan bantuan, kapasiti dan status pembukaan pusat pemindahan sementara dengan pihak berkuasa.</label>
+<label><input type="checkbox">Uji saluran hebahan utama dan sandaran. Minta wakil setiap blok mengesahkan penerimaan dan susuli blok yang belum menjawab.</label>
+<label><input type="checkbox">Sampaikan keperluan bantuan melalui saluran tertutup. Jangan siarkan nama atau alamat penghuni yang memerlukan bantuan.</label>
+</section>
+<section><h2>Senario latihan</h2>Hujan lebat berterusan, bacaan stesen terputus dan satu jalan dinaiki air. Siapa menyemak laluan alternatif? Bagaimana penghuni tanpa internet akan menerima makluman?
+<output aria-live="polite"></output><p>Tanda semak hanya untuk sesi ini. Tiada laporan dihantar.</p>
+<button type="reset">Mula semula</button><button type="button" onclick="print()">Cetak / Simpan PDF</button></section></form>
+<script>
+const f=document.querySelector('form');
+function update(){document.querySelector('output').textContent=[...f.querySelectorAll('section')].slice(0,2).map((s,i)=>(i?'Agensi':'Penghuni')+' '+s.querySelectorAll(':checked').length+'/4').join(' • ')}
+f.onchange=update;f.onreset=()=>setTimeout(update);update()
+</script></html>
