@@ -68,6 +68,31 @@ class Analisis(unittest.TestCase):
             jalan(h)
 
 
+class Tolok(unittest.TestCase):
+    def test_kenaikan_dan_tengah_malam(self):
+        j = b.hujan_tolok({"1": [["2026-12-30T22:15", 10], ["2026-12-30T23:15", 30], ["2026-12-31T00:15", 8]]})
+        self.assertAlmostEqual(j[datetime(2026, 12, 30, 23)], 15)
+        self.assertAlmostEqual(sum(j.values()), 28)
+
+    def test_bacaan_rosak_diabaikan(self):
+        self.assertEqual(b.hujan_tolok({"1": [["2026-12-30T20:00", 0], ["2026-12-30T21:00", 900]]}), {})
+
+    def test_hujan_sebenar_naikkan_tahap(self):
+        bacaan = [[(datetime(2026, 12, 30, 14) + timedelta(hours=i)).isoformat(), 13.0 * i] for i in range(8)]
+        kering = hujan(0, 0, 0)
+        self.assertEqual(jalan(kering)["tahap"], 0)
+        self.assertEqual(jalan(b.gabung(MASA, kering, b.hujan_tolok({"1": bacaan})))["tahap"], 3)
+
+    def test_pilih_stesen(self):
+        def st(i, lat, masa="30/12/2026 21:00", harian="5"):
+            return {"station_id": i, "station_name": i, "latitude": lat, "longitude": "101.7",
+                    "cum_daily": harian, "rf_date_time": masa}
+        data = [st("jauh", "4.0"), st("lama", "2.93", "29/12/2026 21:00"), st("rosak", "2.93", harian="-9999"),
+                st("b", "2.96"), st("a", "2.93")]
+        r = b.stesen_berdekatan(data, {"lat": 2.93, "lon": 101.7}, KINI, T["jps"])
+        self.assertEqual([x["id"] for x in r], ["a|a", "b|b"])
+
+
 class Hantar(unittest.TestCase):
     def k(self, tahap, ralat=None):
         return {"nama": "A", "tahap": tahap, "ralat": ralat, "sebab": None, "ambang_disahkan": True}
