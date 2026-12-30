@@ -34,13 +34,33 @@ article{overflow-wrap:anywhere}
 .dua label{display:flex;gap:8px;padding:7px 0}
 input{min-width:20px;height:20px;accent-color:#09585c}
 @media print{nav,button{display:none}}
+body{--bg:#f1f5f8;--kad:white;--ink:#102d43;--ink2:#51697a;--garis:#dae5eb;--siri:#006f96}
+html{scroll-padding:12px}
+header{background:#08283c;color:white;padding:20px;border-radius:16px}
+header .k{color:#9de5dc}
+header h1{letter-spacing:-.03em;font-size:1.7rem}
+nav{margin:16px 0}
+nav a,button{background:#006f6a;text-decoration:none;border-radius:10px;font-size:.92rem}
+nav a[href^="tel"]{background:#b92539}
+article{box-shadow:0 6px 20px #1235450b;border-radius:16px}
+.atas{margin-bottom:14px}
+.atas strong{color:#84410b;background:#fff3de;border-radius:6px;padding:6px 12px}
+.dua{gap:14px;margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.dua section{background:#edf6f6;border-radius:14px;padding:16px}
+.dua section h3{margin-top:0}
+.dua label{border-top:1px solid #cfdfdf;cursor:pointer;padding:12px 0}
+.dua label:has(:checked){color:#496467;text-decoration:line-through}
+output{display:block;font-size:.88rem;color:#00645f;margin-bottom:8px}
+.latihan{background:#fff3de;color:#804108;font-weight:600;border:1px solid #f5cf8e}
+@media(max-width:600px){main{padding:12px}article,header{padding:14px}nav a,button{padding:9px;font-size:.87rem}}
+@media print{header,header .k{color:black}}
 </style>
 </head>
 <body>
 <main>
-<h1>Simulasi banjir kilat</h1><strong>Latihan sahaja · Data rekaan · Tiada kemas kini langsung</strong>
+<header><h1>Amaran Banjir Kilat</h1>
 <p class="k" id="masa"></p>
-<p>Bukan amaran rasmi. Jika air naik, ikut arahan pihak berkuasa. Jangan redah banjir.</p>
+<p>Bukan amaran rasmi. Jika air naik, ikut arahan pihak berkuasa. Jangan redah banjir.</p></header>
 <nav><a href="index.html">Peta cuaca Malaysia</a><a href="https://publicinfobanjir.water.gov.my/">JPS</a><a href="https://www.met.gov.my/">MET Malaysia</a><a href="tel:999">Kecemasan 999</a>
 <a href="latihan.html">Latihan komuniti</a><a href="Siaga.pdf">PDF</a><a href="windows.html">Windows</a><button onclick="print()">Cetak</button></nav>
 <div id="notis" role="alert"></div>
@@ -105,6 +125,9 @@ function kad(k) {
   a.append(el("p", s ? `Risiko dalam ${s.dari}-${s.hingga} jam. Puncak dijangka sekitar ${masa(s.masa_puncak)}: ${s.hujan_mm} mm dalam ${s.tetingkap_jam} jam, berbanding ambang ${s.ambang_mm} mm.` : "Ramalan belum mencetuskan amaran model. Risiko setempat masih boleh berlaku."));
   if (!k.ambang_disahkan) a.append(el("p", "Ambang kawasan ini belum dikalibrasi dengan kejadian banjir sebenar.", "k"));
 
+  const tindakan = el("button","Lihat tindakan agensi dan penghuni ↓");
+  tindakan.onclick = () => dua.scrollIntoView({block:"start"});
+  a.append(tindakan);
   a.append(el("h3", `Hujan terkumpul ${k.tetingkap_carta} jam (mm)`), carta(k));
   a.append(el("h3", "Risiko mengikut tempoh"), jadual(["Tempoh","Tahap","Kebarangkalian","Hujan / ambang","Masa puncak"],
     k.tempoh.map(t => [t.hingga <= 72 ? `${t.dari}-${t.hingga} jam` : `Hari ${t.dari/24+1}-${t.hingga/24}`, lencana(t.tahap), t.kebarangkalian == null ? "-" : t.kebarangkalian + "%", `${t.hujan_mm} / ${t.ambang_mm} mm (${t.tetingkap_jam} jam)`, masa(t.masa_puncak)])));
@@ -137,8 +160,13 @@ function kad(k) {
 
 if (!D) notis("Tiada data. Jalankan: python banjir.py semak");
 else {
-  document.getElementById("masa").textContent = "Simulasi dijana pada " + D.dijana.replace("T", " ") + " (waktu Malaysia)";
-  if (D.demo) notis("DATA DEMO REKAAN. Bukan ramalan sebenar.", true);
+  document.getElementById("masa").textContent = "Dikemas kini " + D.dijana.replace("T", " ") + " (waktu Malaysia)";
+  if (D.demo) {
+    document.title = "Simulasi banjir kilat · Siaga Banjir";
+    document.querySelector("h1").textContent = "Simulasi banjir kilat";
+    document.getElementById("masa").textContent = "Latihan komuniti · Tiada kemas kini langsung";
+    document.getElementById("notis").append(el("div","Latihan sahaja. Semua bacaan dan tahap bahaya di bawah menggunakan data rekaan.","notis latihan"));
+  }
 
 
   if (!D.demo) {

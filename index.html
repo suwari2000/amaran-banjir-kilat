@@ -10,24 +10,28 @@
 <script defer src="peta.js"></script>
 </head>
 <body>
-<header><div class="wrap">
-<nav><b><span class="pulse"></span> SIAGA &nbsp; / &nbsp; MALAYSIA</b><a href="https://publicinfobanjir.water.gov.my/">JPS ↗</a><a href="https://www.met.gov.my/">MET Malaysia ↗</a><a href="#pps">PPS</a><a href="latihan.html">Latihan</a><a href="demo.html">Simulasi</a></nav>
-<h1>Cuaca &amp; banjir <span>Malaysia</span></h1>
-<p>Ramalan negeri MET Malaysia · Model Open-Meteo untuk 29 lokasi · Waktu Malaysia</p>
-<p><strong>Bukan amaran rasmi.</strong> Ikut arahan pihak berkuasa. Jangan redah banjir. Kecemasan <a href="tel:999">999</a>.</p>
-</div></header>
-<main class="wrap">
-<div class="bar top"><b id="clock"></b><span id="status" role="status">Menghubungi Open-Meteo…</span><button id="refresh">Muat semula</button></div>
-<noscript>Aktifkan JavaScript untuk melihat ramalan.</noscript>
-<div class="shortcuts"><a href="#warnings" id="alertLink">Amaran MET Malaysia ↓</a><a href="#pps">Semak PPS · JKM ↓</a><a href="#news">Laporan media ↓</a></div>
-<div class="grid">
-<section>
-<div class="bar"><h2>Taburan hujan</h2><label><input id="low" type="checkbox"> Titik rendah ≤ 10 m</label></div>
-<div class="tools">
-<button id="heat" aria-pressed="true">Peta haba</button>
-<button id="play">▶ Main 12 jam</button>
-<select aria-label="Tempoh hujan model" id="period"><option value="0">Jumlah 6 jam</option></select>
+<header>
+<nav class="wrap">
+<a class="brand" href="#utama"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#13d2bd"/><path d="M20 5Q7 19 10 24Q20 18 30 23Q32 18 20 5" fill="#082b40"/><path d="M7 27Q13 23 20 27T33 27M12 32Q16 30 20 32T28 32" fill="none" stroke="#082b40" stroke-width="2.7" stroke-linecap="round"/></svg>Siaga Banjir</a>
+<div class="links"><a href="#peta">Peta</a><a href="#amaran">Amaran</a><a href="#pps" aria-label="Pusat Pemindahan Sementara">PPS</a><a href="#senarai">Lokasi</a><a href="#news">Berita</a></div>
+<a class="sos" href="tel:999"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4q0-2 5-1l2 5-3 2q2 5 7 7l2-3 5 2q1 5-1 5A17 17 0 013 4Z"/></svg>Kecemasan 999</a>
+</nav></header>
+<main class="wrap" id="utama">
+<div class="bar top">
+<div><h1>Pemantauan banjir Malaysia</h1><span id="status" role="status">Menyemak cuaca…</span></div>
+<div class="bar"><time id="clock"></time><button id="refresh" aria-label="Muat semula data" title="Muat semula data"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M20 10a8 8 0 10-1 7"/></svg></button></div>
 </div>
+<noscript>Aktifkan JavaScript untuk melihat ramalan.</noscript>
+<a class="bulletin" href="#amaran">
+<svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M12 3L1 21h22Z"/><path d="M12 9v5m0 2v2"/></svg>
+<div><strong id="alertLink">Menyemak amaran MET Malaysia…</strong><span id="headline"></span></div><b>Butiran ›</b></a>
+<div class="grid">
+<section id="peta" class="mapcard">
+<div class="bar"><h2>Peta hujan</h2><label class="filter"><input id="low" type="checkbox"> Titik rendah ≤ 10 m</label></div>
+<small>Ramalan model sahaja. Bukan amaran banjir rasmi.</small>
+<div class="tools"><button id="heat" aria-pressed="true">Peta haba</button>
+<select aria-label="Tempoh hujan model" id="period"><option value="0">Jumlah 6 jam</option></select>
+<a href="https://www.met.gov.my/radar-malaysia/" target="_blank" rel="noopener">Radar MET ↗</a></div>
 <div class="ocean">
 <div class="maptitle"><b>HUJAN · OPEN-METEO</b><span id="slot"></span></div>
 <div class="maps">
@@ -35,17 +39,18 @@
 <div id="timur" class="map" aria-label="Sabah, Sarawak dan Labuan"></div>
 </div>
 <div class="legend"><i></i> 0 <i class="light"></i> &gt;0 hingga &lt;5 <i class="wet"></i> 5 hingga &lt;10 <i class="heavy"></i> ≥10 mm <i class="unknown"></i> Tiada data</div></div>
-<input type="range" min="0" max="12" value="0" id="slider" aria-label="Pilih jam ramalan, sifar untuk jumlah 6 jam">
-<div class="ticks"><span>6 jam</span><span>+3j</span><span>+6j</span><span>+9j</span><span>+12j</span></div>
-<p class="note">Warna di sekitar titik menunjukkan hujan model. Saiz tompok tidak menunjukkan keluasan hujan. Anak panah menunjukkan arah angin, bukan laluan ribut. Skala kedua-dua peta berbeza.</p>
-<p><a class="go" href="https://www.met.gov.my/radar-malaysia/" target="_blank" rel="noopener">Radar hujan MET Malaysia ↗</a></p>
-<label for="place">Lokasi ramalan</label> <select id="place"></select>
+<div class="timeline"><button id="play">▶ Main 12 jam</button><div>
+<input type="range" min="0" max="12" value="0" id="slider" aria-label="Jam ramalan">
+<div class="ticks"><span>Jumlah</span><span>+3j</span><span>+6j</span><span>+9j</span><span>+12j</span></div></div></div>
+<details class="help"><summary>Cara membaca peta</summary><p>Warna menunjukkan hujan model pada titik sampel. Saiz tompok tidak menunjukkan keluasan hujan. Anak panah menunjukkan arah angin, bukan laluan ribut. Skala kedua-dua peta berbeza. Pilih lokasi dalam senarai jika titik bertindih.</p></details>
 </section>
-<section id="forecast" aria-live="polite"></section>
+<section class="local"><div class="bar"><label for="place">Lokasi pilihan</label><a class="jump" href="#peta">Ke peta ↓</a></div><select id="place"></select>
+<div id="forecast"></div></section>
 </div>
+<p class="safety"><strong>Jangan redah banjir.</strong> Ikut arahan pihak berkuasa. <a href="https://publicinfobanjir.water.gov.my/">Semak paras sungai JPS ↗</a></p>
 <div class="reports">
-<section><h2>Amaran MET Malaysia</h2><div id="warnings">Menyemak data.gov.my…</div>
-<a href="https://api.data.gov.my/weather/warning">Sumber amaran ↗</a></section>
+<section id="amaran"><h2>Amaran MET Malaysia</h2><div id="warnings">Menyemak data.gov.my…</div>
+<a href="https://www.met.gov.my/">Portal MET Malaysia ↗</a> · <a href="https://api.data.gov.my/weather/warning">Sumber amaran ↗</a></section>
 <section id="pps"><h2>Pusat Pemindahan Sementara</h2>
 <div id="centres">Status belum disahkan.</div>
 <p class="note">Tiada suapan automatik JKM di sini. Hanya laporan rasmi bertarikh dalam sejam terakhir dipaparkan jika direkodkan. Sahkan pusat dan laluan sebelum bergerak.</p>
@@ -57,13 +62,13 @@
 <details class="portal"><summary>Paparkan InfoBencana JKM</summary><iframe title="InfoBencana JKM" data-src="https://infobencanajkmv2.jkm.gov.my/"></iframe></details>
 <details class="portal"><summary>Paparkan radar MET Malaysia</summary><iframe title="Radar MET Malaysia" data-src="https://www.met.gov.my/radar-malaysia/"></iframe></details>
 </section>
-<section>
-<h2 id="count">Semua lokasi</h2>
+<section id="senarai">
+<div class="bar"><h2 id="count">Semua lokasi</h2><input type="search" id="search" placeholder="Cari bandar atau negeri" aria-label="Cari bandar atau negeri"></div><p id="empty" hidden>Tiada padanan. Semak ejaan atau matikan penapis titik rendah.</p>
 <p>Disusun mengikut jumlah hujan 6 jam. Pilih nama untuk melihat ramalan 7 hari.</p>
 <div class="scroll"><table><thead><tr><th>Lokasi</th><th>Cuaca kini</th><th>Hujan 6 jam</th><th>Hujan 24 jam</th><th>Ketinggian</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 <section id="news"><h2>Laporan media</h2><p>Tajuk berkaitan banjir dalam 24 jam terakhir. Laporan media tidak mengesahkan status semasa PPS.</p><div id="feed">Menyemak suapan…</div></section>
-<footer>
+<footer><p><a href="latihan.html">Latihan komuniti</a> · <a href="demo.html">Simulasi</a> · <a href="https://www.met.gov.my/">MET Malaysia</a> · <a href="#utama">Kembali ke peta ↑</a></p>
 <p><b>Cara membaca peta</b> · Ketinggian ialah anggaran grid berbanding aras laut. Penapis 10 m hanya membantu mencari titik rendah. Kawasan lebih tinggi juga boleh banjir akibat limpahan sungai, lekukan tanah atau saliran tersumbat. Semak stesen JPS berhampiran sebelum bertindak.</p>
 <p>Jumlah 6 dan 24 jam dikira dari awal jam model semasa. Data diminta setiap 15 minit semasa halaman aktif. Bacaan melebihi satu jam disembunyikan. Data cuaca dan ketinggian daripada <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), dijumlahkan dan dipaparkan semula. Peta ringkas daripada <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
 <p><a href="windows.html">Panduan Windows</a> · <a href="Siaga.pdf">Senarai semak PDF</a> · <a href="https://github.com/suwari2000/amaran-banjir-kilat">Kod sumber</a></p>
