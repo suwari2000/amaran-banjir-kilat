@@ -1,0 +1,36 @@
+name: Semak banjir
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: semak-banjir
+jobs:
+  semak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: keadaan
+          key: keadaan-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: keadaan-
+      - name: Semak ramalan dan hantar amaran
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 banjir.py semak
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: keadaan
+          key: keadaan-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dashboard
+          path: docs
+          retention-days: 3
