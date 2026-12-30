@@ -1,0 +1,22 @@
+{
+  "tetapan": {
+    "zon_masa_jam": 8,
+    "model_ensemble": ["ecmwf_ifs025", "gfs_seamless", "icon_seamless"],
+    "nisbah_tahap": {"berjaga": 0.5, "amaran": 0.75, "bahaya": 1.0},
+    "kebarangkalian_tahap": {"berjaga": 10, "amaran": 30, "bahaya": 50},
+    "kebasahan": {"jam": 72, "hujan_penuh_mm": 100, "potongan_maks": 0.25},
+    "ulang_amaran_jam": 6
+  },
+  "kawasan": [
+    {
+      "id": "contoh",
+      "nama": "Kawasan Contoh",
+      "contoh": true,
+      "lat": 2.9264,
+      "lon": 101.6964,
+      "kata_kunci_met": ["Putrajaya"],
+      "ambang_mm": {"1": 40, "3": 60, "6": 80, "8": 90},
+      "ambang_disahkan": false
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+# Amaran Banjir Kilat
+
+Amaran awal untuk kawasan rendah yang banjir selepas hujan lebat beberapa jam, bukan hujan berhari-hari.
+
+Sistem ini menyemak ramalan hujan setiap jam, mengira hujan terkumpul 1, 3, 6 dan 8 jam, dan membandingkannya dengan ambang banjir kawasan. Amaran serta senarai persediaan untuk jabatan dan penghuni dihantar melalui Telegram.
+
+> Bukan amaran rasmi. Keputusan pemindahan perlu merujuk [JPS](https://publicinfobanjir.water.gov.my), MET Malaysia dan NADMA.
+
+## Seawal mana?
+
+| Tempoh | Tahap tertinggi | Kegunaan |
+|---|---|---|
+| 3-7 hari | BERJAGA-JAGA | Cuci longkang, semak pam |
+| 48-72 jam | BERJAGA-JAGA | Sahkan petugas dan bekalan |
+| 24-48 jam | AMARAN | Letak pam, maklumkan penghuni |
+| 0-24 jam | BAHAYA | Pindahkan barang, sedia berpindah |
+
+Tahap ramalan jauh dihadkan kerana lokasi dan masa hujan lebat tempatan belum pasti.
+
+## Cara tahap ditentukan
+
+| Tahap | Hujan berbanding ambang | Atau kebarangkalian melepasi ambang |
+|---|---|---|
+| BERJAGA-JAGA | 50% | 10% |
+| AMARAN | 75% | 30% |
+| BAHAYA | 100% | 50% |
+
+- Hujan yang sudah turun dalam tetingkap 8 jam turut dikira (anggaran model, bukan bacaan tolok hujan).
+- Ambang diturunkan sehingga 25% jika tanah sudah basah akibat hujan 72 jam sebelumnya.
+- Kebarangkalian ialah purata beberapa model ensemble.
+- Jika data gagal dibaca, status menjadi **TIDAK DIKETAHUI**, bukan NORMAL.
+
+Peratusan ini ialah nilai permulaan dan boleh diubah dalam `kawasan.json`.
+
+## Persediaan
+
+### 1. Tetapkan kawasan
+
+Edit `kawasan.json`. Klik kanan pada titik terendah kawasan dalam Google Maps untuk mendapatkan `lat` dan `lon`. Buang `"contoh": true`; selagi ada, amaran Telegram tidak dihantar.
+
+### 2. Kalibrasi ambang (paling penting)
+
+Ambang asal (40/60/80/90 mm) ialah anggaran, bukan nilai rasmi. Isi tarikh dan masa banjir lalu, dari 2022 ke atas, dalam `data/kejadian.csv`:
+
+```
+kawasan_id,masa_mula_banjir,catatan
+kampung-a,2025-09-15 04:00,air naik 0.5 m
+```
+
+Kemudian jalankan `python banjir.py kalibrasi`. Masukkan nilai yang dicadangkan ke dalam `kawasan.json` dan tukar `ambang_disahkan` kepada `true`.
+
+### 3. Telegram
+
+1. Cipta bot melalui @BotFather dan masukkan bot ke dalam kumpulan.
+2. Di GitHub: Settings > Secrets and variables > Actions. Tambah `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID`.
+3. Uji di komputer dengan `python banjir.py uji-telegram`, selepas menetapkan dua pemboleh ubah yang sama.
+
+Jangan simpan token dalam fail repo.
+
+## Penggunaan
+
+```
+python banjir.py demo       # data rekaan, tanpa internet
+python banjir.py semak      # ramalan sebenar
+python -m unittest discover -s tests
+```
+
+Buka `docs/index.html` selepas itu. Python 3.9 ke atas, tanpa pakej tambahan.
+
+Di GitHub, workflow **Semak banjir** berjalan setiap jam. Ringkasan status dipaparkan pada halaman larian, dan dashboard boleh dimuat turun sebagai artifact.
+
+## Had sistem
+
+- Model cuaca melihat grid beberapa kilometer hingga berpuluh kilometer, jadi ribut petir setempat boleh terlepas. Tolok hujan dan sensor aras air di tapak ialah penambahbaikan paling bernilai.
+- Hanya hujan dikira. Air pasang, limpahan sungai, pelepasan empangan dan longkang tersumbat tidak dimodelkan.
+- Jadual GitHub Actions boleh lewat atau terlepas. Jangan jadikan ini satu-satunya saluran amaran.
+- Open-Meteo percuma untuk kegunaan bukan komersial. Semak syaratnya sebelum penggunaan rasmi jabatan.
