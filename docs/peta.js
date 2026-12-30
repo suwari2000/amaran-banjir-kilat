@@ -58,27 +58,62 @@ function unsur(tag, teks) {
   return e;
 }
 
+function ikonCuaca(k) {
+  const el = unsur("div");
+  el.className = "weather";
+  el.setAttribute("aria-hidden","true");
+  const jenis = cuaca(k);
+  const suria = '<circle cx="60" cy="29" r="21" fill="#ffbe48"/>';
+  const awan = '<path d="M21 62a16 16 0 0 1 0-32 24 24 0 0 1 46 5 14 14 0 1 1 5 27Z" fill="#bfdef2" stroke="#267499" stroke-width="3"/>';
+  const hujan = '<path d="M26 71l-5 10m24-10-5 10m24-10-5 10" stroke="#168ac0" stroke-linecap="round" stroke-width="5"/>';
+  const kilat = '<path d="M47 49L32 72h12l-2 17 17-25H46Z" fill="#ffbb29" stroke="#975600"/>';
+  el.innerHTML = '<svg viewBox="0 0 95 95">'+(k<=2?suria:"")+(k===0?"":awan)+
+    (jenis==="Ribut petir"?kilat:["Hujan","Renyai"].includes(jenis)?hujan:"")+"</svg>";
+  return el;
+}
+
+function cartaJam(r) {
+  const chart=unsur("div");
+  chart.className="chart";
+  const nilaiJam=Array.from({length:12},(_,i)=>jamModel(data[r.i],i+1).hujan);
+  const max=Math.max(1,...nilaiJam.filter(finite));
+  const mula=Number(r.d.masa.slice(11,13));
+  nilaiJam.forEach((v,i)=>{
+    const btn=unsur("button"), bar=unsur("span");
+    const jam=String((mula+i)%24).padStart(2,"0");
+    btn.title=jam+":00 · "+(finite(v)?mm(v):"Tiada data");
+    btn.setAttribute("aria-label",btn.title);
+    btn.setAttribute("aria-pressed",String(i+1===tempoh));
+    if (finite(v)) bar.style.height=(v===0?0:3+v/max*42)+"px";
+    else bar.textContent="–";
+    btn.append(bar,unsur("small",jam));
+    btn.onclick=()=>{henti();tukarJam(i+1);get("forecast").querySelectorAll(".chart button")[i].focus({preventScroll:true});};
+    chart.append(btn);
+  });
+  return chart;
+}
+
 function butiran(r) {
   const f = get("forecast");
+  const terbuka=f.querySelector("details")?.open;
   f.replaceChildren();
   if (!r) {
     f.append(unsur("p","Tiada titik yang memenuhi penapis dengan data ketinggian tersedia."));
     return;
   }
-  const {nama,negeri,m,d} = r;
-  f.append(unsur("h2",nama),unsur("small",negeri+" · "+nilai(m," m")+" "+(rendah(m)?"· Titik rendah":"")));
-  f.append(panelNegeri(negeri));
-  if (rendah(m)) f.append(unsur("p","Semak paras sungai dan keadaan saliran berdekatan."));
+  const {negeri,m,d} = r;
   if (!d) {
-    f.append(unsur("p","Cuaca tidak diketahui. Rujuk JPS dan MET Malaysia."));
+    f.append(unsur("p","Cuaca semasa tidak diketahui. Rujuk JPS dan MET Malaysia."),panelNegeri(negeri));
     return;
   }
-  const t = unsur("div",suhu(d.suhu)+" · "+cuaca(d.kod));
-  t.className = "big";
-  f.append(t,unsur("small","Masa model "+d.masa.replace("T"," ")+" MYT"));
+  const hero=unsur("div"), label=unsur("div");
+  hero.className="current";
+  label.append(unsur("b",suhu(d.suhu)),unsur("span",cuaca(d.kod)),
+    unsur("small","Model "+d.masa.slice(11)+" MYT · "+nilai(m," m")+(rendah(m)?" · Titik rendah":"")));
+  hero.append(label);
+  if(cuaca(d.kod)!=="—") hero.append(ikonCuaca(d.kod));
+  f.append(hero);
   const j = jamModel(data[r.i],tempoh || 1);
-  f.append(unsur("p","Jam ke-"+(tempoh || 1)+" · Hujan "+mm(j.hujan)+" · Angin 10 m "+nilai(j.laju," km/j")+
-    (finite(j.arah)?" menuju "+j.arah+"° dari utara":"")));
   const box = unsur("div");
   box.className = "metrics";
   for (const [jam,hujan] of [[6,d.enam],[24,d.hari]]) {
@@ -86,7 +121,15 @@ function butiran(r) {
     kad.append(unsur("small","Hujan "+jam+" jam"),unsur("b",mm(hujan)));
     box.append(kad);
   }
-  f.append(box,unsur("h2","Ramalan 7 hari"));
+  const n=tempoh||1;
+  const h=String((Number(d.masa.slice(11,13))+n-1)%24).padStart(2,"0");
+  f.append(box,unsur("h3","Hujan setiap jam · 12 jam"),cartaJam(r),
+    unsur("small",h+":00 · "+mm(j.hujan)+" · Angin "+nilai(j.laju," km/j")+
+      (finite(j.arah)?" menuju "+j.arah+"° dari utara":"")),panelNegeri(negeri));
+  const lanjut=unsur("details");
+  lanjut.open=!!terbuka;
+  lanjut.append(unsur("summary","Ramalan 7 hari"));
+  f.append(lanjut);
   const a = d.harian;
   const jadual = unsur("table"), kepala = jadual.createTHead().insertRow();
   for (const label of ["Tarikh","Cuaca","Min–maks °C","Hujan"]) kepala.append(unsur("th",label));
@@ -98,7 +141,7 @@ function butiran(r) {
     for (const teks of [tarikh || "—",cuaca(a?.weather_code?.[i]),julat.every(finite)?julat.map(Math.round).join("–"):"—",mm(a?.precipitation_sum?.[i])])
       tr.insertCell().textContent = teks;
   }
-  f.append(jadual, unsur("small","— = data tidak tersedia. Jumlah harian mengikut hari kalendar."));
+  lanjut.append(jadual, unsur("small","— = data tidak tersedia. Jumlah harian mengikut hari kalendar."));
 }
 
 function papar() {
@@ -106,7 +149,7 @@ function papar() {
     ({nama,negeri,lat,lon,i,m:data[i]?.elevation ?? alt,d:baca(data[i])}));
   const aktif = semua.filter(r => r.d);
   get("status").textContent = (gagal ? "Kemas kini gagal. " : "") +
-    (aktif.length ? "Data model tersedia untuk "+aktif.length+" daripada "+semua.length+" lokasi." :
+    (aktif.length ? "Open-Meteo · "+aktif.length+" daripada "+semua.length+" lokasi mempunyai data semasa" :
       "Tiada data cuaca terkini. Semak sumber rasmi.");
   const masaAsas = aktif[0]?.d.masa.slice(0,13);
   const mula = waktu(masaAsas+":00");
@@ -120,7 +163,6 @@ function papar() {
   get("rows").replaceChildren();
   get("barat").replaceChildren();
   get("timur").replaceChildren();
-  get("count").textContent = senarai.length+" lokasi · Hujan 6 jam tertinggi dahulu";
   for (const r of senarai) {
     const {nama,i,lat,lon,d} = r;
     get("place").add(new Option(nama+" · "+r.negeri,i,false,i===pilihan));
@@ -161,7 +203,11 @@ function papar() {
     get(barat?"barat":"timur").append(pin);
   }
   senarai.sort((a,b) => (b.d?.enam??-1)-(a.d?.enam??-1));
-  for (const {nama,negeri,i,m,d} of senarai) {
+  const carian=get("search").value.trim().toLowerCase();
+  const padanan=senarai.filter(r=>(r.nama+" "+r.negeri).toLowerCase().includes(carian));
+  get("count").textContent="Lokasi pemantauan ("+padanan.length+")";
+  get("empty").hidden=padanan.length>0;
+  for (const {nama,negeri,i,m,d} of padanan) {
     const tr = get("rows").insertRow();
     if (i===pilihan) tr.className="selected";
     const btn = unsur("button",nama);
@@ -170,6 +216,7 @@ function papar() {
     for (const teks of [d?suhu(d.suhu)+" · "+cuaca(d.kod):"Tiada data",mm(d?.enam),mm(d?.hari),nilai(m," m")])
       tr.insertCell().textContent = teks;
   }
+  get("slider").setAttribute("aria-valuetext",get("period").selectedOptions[0].textContent);
   butiran(semua[pilihan]);
 }
 
@@ -199,17 +246,19 @@ async function muat() {
     papar();
   }
 }
-get("place").onchange=e=>{pilihan=Number(e.target.value);papar();};
+get("place").onchange=e=>{henti();pilihan=Number(e.target.value);papar();};
+get("search").oninput=()=>{henti();papar();};
 get("low").onchange=papar;
 for (let n=1;n<=12;n++) get("period").add(new Option("Jam ke-"+n+" · Hujan dan angin",n));
 function henti() {
   clearInterval(pemain);
   pemain=null;
-  get("play").textContent="▶ Main 12 jam";
+  get("play").textContent=tempoh>0 && tempoh<12?"▶ Sambung":"▶ Main 12 jam";
   get("play").classList.remove("aktif");
 }
 function tukarJam(n) {
   tempoh=n;
+  if (!pemain) get("play").textContent=n>0 && n<12?"▶ Sambung":"▶ Main 12 jam";
   get("period").value=n;
   get("slider").value=n;
   papar();
@@ -218,12 +267,12 @@ get("period").onchange=get("slider").oninput=e=>{henti();tukarJam(Number(e.targe
 get("heat").onclick=()=>{haba=!haba;get("heat").setAttribute("aria-pressed",String(haba));papar();};
 get("play").onclick=()=>{
   if (pemain) return henti();
-  tukarJam(1);
+  tukarJam(tempoh>0 && tempoh<12 ? tempoh : 1);
   get("play").textContent="Ⅱ Jeda";
   get("play").classList.add("aktif");
   pemain=setInterval(()=>{if(tempoh===12 || document.hidden) henti(); else tukarJam(tempoh+1);},1800);
 };
-function jamKini() {get("clock").textContent=tarikhMY().replace("T"," · ")+" MYT";}
+function jamKini() {get("clock").textContent=new Date().toLocaleString("ms-MY",{timeZone:"Asia/Kuala_Lumpur",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" MYT";}
 jamKini();
 setInterval(jamKini,15000);
 get("refresh").onclick=()=>{muat();muatRasmi();};

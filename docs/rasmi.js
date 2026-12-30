@@ -69,7 +69,10 @@ function paparRasmi() {
   a.replaceChildren();
   p.replaceChildren();
   const aktif = amaranAktif(rasmi.amaran || []);
-  get("alertLink").textContent=aktif.length ? aktif.length+" amaran MET aktif ↓" : "Semak amaran MET ↓";
+  get("alertLink").textContent=aktif.length ? aktif.length+" amaran MET Malaysia · Seluruh negara" :
+    rasmi.amaran ? "Tiada amaran bertempoh aktif dalam respons MET" : "Amaran MET tidak dapat disemak";
+  get("headline").textContent=aktif.length ? aktif.map(w=>w.heading_bm || "Amaran cuaca").join("  ·  ") : "Semak portal MET Malaysia untuk kepastian.";
+  get("alertLink").closest("a").classList.toggle("aktif",aktif.length>0);
   a.append(unsur("small","Semakan MYT "+tarikhMY(semakan).replace("T"," ")+" · Seluruh Malaysia"));
   if (!aktif.length) a.append(unsur("p",rasmi.amaran ?
     "Tiada amaran bertempoh aktif dalam respons. Semak juga MET Malaysia." :
