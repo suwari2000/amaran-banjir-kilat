@@ -28,3 +28,23 @@ test("Masa tidak sah dan data lama tidak dipaparkan", () => {
   for (const time of ["2001-01-01T00:00","rosak",undefined])
     assert.equal(ctx.baca({current:{time}}),null);
 });
+
+vm.runInContext(fs.readFileSync("docs/rasmi.js","utf8"),ctx);
+ctx.URL=URL;
+test("Arah angin menuju dan jam hujan diselaraskan",()=>{
+  const d={current:{time:"2026-12-31T23:45"},hourly:{time:["2027-01-01T00:00"],
+    wind_direction_10m:[270],wind_speed_10m:[5],precipitation:[8]}};
+  assert.equal(ctx.jamModel(d,1).arah,90);
+  assert.equal(ctx.jamModel(d,1).hujan,8);
+  assert.equal(ctx.jamModel(d,2).hujan,undefined);
+});
+test("Amaran dan PPS luput, pautan media tidak mengesahkan PPS",()=>{
+  const now=Date.parse("2026-01-01T00:00:00+08:00");
+  const w={valid_from:"2025-12-31T23:00:00",valid_to:"2026-01-01T00:30:00",text_bm:"Contoh"};
+  assert.equal(ctx.amaranAktif([w],now).length,1);
+  assert.equal(ctx.amaranAktif([w],now+1800000).length,0);
+  const p={masa:"2025-12-31T23:30",agensi:"Contoh",nama:"Contoh",daerah:"A",negeri:"B",status:"dibuka",sumber:"https://www.jkm.gov.my/"};
+  assert.equal(ctx.ppsSah([p],now).length,1);
+  assert.equal(ctx.ppsSah([p],now+1800000).length,0);
+  assert.equal(ctx.ppsSah([{...p,sumber:"https://media.example/"},{...p,status:"tutup"}],now).length,0);
+});

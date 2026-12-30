@@ -31,6 +31,16 @@ function jumlah(hourly, masa, jam) {
   return Math.round(total*10)/10;
 }
 
+function jamModel(d, n) {
+  const a = d?.hourly;
+  const jam = waktu(d?.current?.time?.slice(0,13)+":00") + n*3600000;
+  const i = a?.time?.findIndex(t=>waktu(t)===jam);
+  if (!(i>=0)) return {};
+  const hujan=a.precipitation?.[i], arah=a.wind_direction_10m?.[i], laju=a.wind_speed_10m?.[i];
+  return {hujan:finite(hujan) && hujan>=0 ? hujan : null, laju,
+    arah:finite(arah) && arah>=0 && arah<=360 && laju>0 ? (arah+180)%360 : null};
+}
+
 function baca(d) {
   const masa = d?.current?.time;
   const umur = Date.now() - waktu(masa);
@@ -39,6 +49,7 @@ function baca(d) {
     enam:jumlah(d.hourly,masa,6), hari:jumlah(d.hourly,masa,24), harian:d.daily};
 }
 
+let tempoh = 0, haba = true, pemain;
 let data = [], pilihan = 0, gagal = false, terakhir = 0;
 const rendah = m => finite(m) && m <= 10;
 function unsur(tag, teks) {
@@ -56,6 +67,7 @@ function butiran(r) {
   }
   const {nama,negeri,m,d} = r;
   f.append(unsur("h2",nama),unsur("small",negeri+" · "+nilai(m," m")+" "+(rendah(m)?"· Titik rendah":"")));
+  f.append(panelNegeri(negeri));
   if (rendah(m)) f.append(unsur("p","Semak paras sungai dan keadaan saliran berdekatan."));
   if (!d) {
     f.append(unsur("p","Cuaca tidak diketahui. Rujuk JPS dan MET Malaysia."));
@@ -64,6 +76,9 @@ function butiran(r) {
   const t = unsur("div",suhu(d.suhu)+" · "+cuaca(d.kod));
   t.className = "big";
   f.append(t,unsur("small","Masa model "+d.masa.replace("T"," ")+" MYT"));
+  const j = jamModel(data[r.i],tempoh || 1);
+  f.append(unsur("p","Jam ke-"+(tempoh || 1)+" · Hujan "+mm(j.hujan)+" · Angin 10 m "+nilai(j.laju," km/j")+
+    (finite(j.arah)?" menuju "+j.arah+"° dari utara":"")));
   const box = unsur("div");
   box.className = "metrics";
   for (const [jam,hujan] of [[6,d.enam],[24,d.hari]]) {
@@ -93,9 +108,14 @@ function papar() {
   get("status").textContent = (gagal ? "Kemas kini gagal. " : "") +
     (aktif.length ? "Data model tersedia untuk "+aktif.length+" daripada "+semua.length+" lokasi." :
       "Tiada data cuaca terkini. Semak sumber rasmi.");
+  const masaAsas = aktif[0]?.d.masa.slice(0,13);
+  const mula = waktu(masaAsas+":00");
+  const dari = mula+Math.max(0,tempoh-1)*3600000;
+  get("slot").textContent = finite(mula) ? tarikhMY(dari).replace("T"," ")+" hingga "+
+    tarikhMY(mula+(tempoh||6)*3600000).replace("T"," ")+" MYT" : "Masa model belum tersedia";
   const senarai = semua.filter(r => !get("low").checked || rendah(r.m));
   if (!senarai.some(r => r.i===pilihan)) pilihan = senarai[0]?.i;
-  const pilih = i => { pilihan=i; papar(); };
+  const pilih = i => { henti(); pilihan=i; papar(); };
   get("place").replaceChildren();
   get("rows").replaceChildren();
   get("barat").replaceChildren();
@@ -107,10 +127,27 @@ function papar() {
     const barat = lon < 106;
     const [x,y,w,h] = barat ? [99.35,6.95,5.35,5.95] : [109.2,7.55,10.5,6.95];
     const pin = unsur("button");
-    pin.className = "pin "+(!finite(d?.enam)?"unknown":d.enam>=10?"wet":d.enam>0?"light":"");
+    const j = jamModel(data[i],tempoh || 1);
+    const sama = d && d.masa.slice(0,13)===masaAsas;
+    const hujan = sama ? (tempoh ? j.hujan : d.enam) : null;
+    pin.className = "pin "+(!finite(hujan)?"unknown":hujan>=10?"heavy":hujan>=5?"wet":hujan>0?"light":"");
+    if (tempoh && sama && finite(j.arah)) {
+      const anak = unsur("span");
+      anak.className = "wind";
+      anak.style.transform = "translate(-50%,-50%) rotate("+j.arah+"deg) translateY(-15px)";
+      pin.append(anak);
+    }
     pin.style.left = ((lon-x)/w*100)+"%";
     pin.style.top = ((y-lat)/h*100)+"%";
-    pin.title = nama+" · "+mm(d?.enam);
+    if (haba && hujan>0) {
+      const halo=unsur("div");
+      halo.className=pin.className.replace("pin","halo");
+      halo.style.left=pin.style.left;
+      halo.style.top=pin.style.top;
+      halo.style.opacity=String(Math.min(1,0.38+hujan/12));
+      get(barat?"barat":"timur").append(halo);
+    }
+    pin.title = nama+" · "+mm(hujan);
     pin.setAttribute("aria-label",pin.title);
     pin.setAttribute("aria-pressed",String(i===pilihan));
     if (i===pilihan) {
@@ -145,7 +182,7 @@ async function muat() {
   try {
     const url = "https://api.open-meteo.com/v1/forecast?latitude="+lokasi.map(x=>x[2]).join(",")+
       "&longitude="+lokasi.map(x=>x[3]).join(",")+
-      "&current=temperature_2m,weather_code&hourly=precipitation"+
+      "&current=temperature_2m,weather_code&hourly=precipitation,wind_speed_10m,wind_direction_10m"+
       "&daily=temperature_2m_min,temperature_2m_max,precipitation_sum,weather_code&timezone=Asia%2FKuala_Lumpur&forecast_days=7";
     const res = await fetch(url,{signal:kawal.signal,cache:"no-store"});
     if (!res.ok) throw Error(res.status);
@@ -164,7 +201,39 @@ async function muat() {
 }
 get("place").onchange=e=>{pilihan=Number(e.target.value);papar();};
 get("low").onchange=papar;
-get("refresh").onclick=muat;
+for (let n=1;n<=12;n++) get("period").add(new Option("Jam ke-"+n+" · Hujan dan angin",n));
+function henti() {
+  clearInterval(pemain);
+  pemain=null;
+  get("play").textContent="▶ Main 12 jam";
+  get("play").classList.remove("aktif");
+}
+function tukarJam(n) {
+  tempoh=n;
+  get("period").value=n;
+  get("slider").value=n;
+  papar();
+}
+get("period").onchange=get("slider").oninput=e=>{henti();tukarJam(Number(e.target.value));};
+get("heat").onclick=()=>{haba=!haba;get("heat").setAttribute("aria-pressed",String(haba));papar();};
+get("play").onclick=()=>{
+  if (pemain) return henti();
+  tukarJam(1);
+  get("play").textContent="Ⅱ Jeda";
+  get("play").classList.add("aktif");
+  pemain=setInterval(()=>{if(tempoh===12 || document.hidden) henti(); else tukarJam(tempoh+1);},1800);
+};
+function jamKini() {get("clock").textContent=tarikhMY().replace("T"," · ")+" MYT";}
+jamKini();
+setInterval(jamKini,15000);
+get("refresh").onclick=()=>{muat();muatRasmi();};
+for (const box of document.querySelectorAll(".portal")) box.ontoggle=()=>{
+  const frame=box.querySelector("iframe");
+  if (box.open && !frame.hasAttribute("src")) frame.src=frame.dataset.src;
+};
+document.addEventListener("visibilitychange",semakRasmi);
+setInterval(semakRasmi,60000);
+muatRasmi();
 function semak() {
   if (document.hidden || get("refresh").disabled) return;
   if (data.some(d=>!baca(d))) papar();
