@@ -401,8 +401,9 @@ def asas(k):
             "ambang_disahkan": bool(k.get("ambang_disahkan")), "ralat": None, "nota": [], "met": [], "stesen": [], "tahap": None}
 
 
-def semak():
-    konfig = baca_konfig()
+def semak(konfig=None, *, hantar=True):
+    if konfig is None:
+        konfig = baca_konfig()
     t, kini = konfig["tetapan"], waktu_kini(konfig)
     try:
         met, ralat_met = ambil_amaran_met(), None
@@ -412,7 +413,7 @@ def semak():
         jps, ralat_jps = ambil_jps(), None
     except RalatData as e:
         jps, ralat_jps = [], str(e)
-    fail = AKAR / "keadaan" / "keadaan.json"
+    fail = AKAR / "keadaan" / ("keadaan.json" if hantar else "tempatan.json")
     keadaan = json.loads(fail.read_text(encoding="utf-8")) if fail.exists() else {}
     hasil = []
     for k in konfig["kawasan"]:
@@ -426,6 +427,9 @@ def semak():
         elif not h["stesen"]:
             h["nota"].append("Tiada tolok hujan JPS yang aktif dalam %s km. Hujan semasa hanya anggaran model."
                              % t["jps"]["radius_km"])
+        h["met"] = tapis_met(met, k.get("kata_kunci_met", []), kini)
+        if ralat_met:
+            h["nota"].append("Amaran MET Malaysia tidak dapat dibaca: " + ralat_met)
         try:
             masa, hujan = ambil_ramalan(k)
             hujan = gabung(masa, hujan, cerapan)
@@ -441,9 +445,6 @@ def semak():
                 h["nota"].append("Kebarangkalian tidak tersedia, tahap berdasarkan satu ramalan sahaja.")
             h["bil_ahli"] = sum(len(a) for _, a in ens)
             h.update(analisis(masa, hujan, ens, kini, k["ambang_mm"], t))
-            h["met"] = tapis_met(met, k.get("kata_kunci_met", []), kini)
-            if ralat_met:
-                h["nota"].append("Amaran MET Malaysia tidak dapat dibaca: " + ralat_met)
         except RalatData as e:
             h["ralat"] = str(e)
         hasil.append(h)
@@ -462,7 +463,7 @@ def semak():
         lama = keadaan.get(h["id"], {})
         teks = perlu_hantar(h, lama, kini, t["ulang_amaran_jam"])
         dihantar = lama.get("dihantar")
-        if teks and not h["contoh"]:
+        if hantar and teks and not h["contoh"]:
             try:
                 if not hantar_telegram(teks):
                     print("Telegram belum ditetapkan. Amaran tidak dihantar:\n" + teks)
@@ -496,6 +497,7 @@ def demo():
     h.update(analisis(masa, siri(1, 0), [(masa, ahli)], kini, k["ambang_mm"], t))
     h["bil_ahli"] = len(ahli)
     tulis_dashboard([h], kini, demo=True)
+    print("LATIHAN SAHAJA. Data rekaan, bukan ramalan sebenar.")
     print(mesej(h))
     print("\nBuka docs/index.html untuk melihat dashboard.")
     return 0

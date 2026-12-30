@@ -28,13 +28,22 @@ ul{margin:0;padding-left:20px}
 .carta{position:relative}svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{fill:var(--ink2);font-size:12px}
 .tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--kad);border-radius:6px;padding:6px 10px;font-size:.82rem;max-width:100%}
 details{margin-top:12px}summary{cursor:pointer}a{color:var(--siri)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+nav a,button{padding:9px 13px;background:#09585c;color:white;border:0;border-radius:8px;font:inherit;cursor:pointer}
+article{overflow-wrap:anywhere}
+.dua label{display:flex;gap:8px;padding:7px 0}
+input{min-width:20px;height:20px;accent-color:#09585c}
+@media print{nav,button{display:none}}
 </style>
 </head>
 <body>
 <main>
 <h1>Amaran Banjir Kilat</h1>
 <p class="k" id="masa"></p>
-<div id="notis"></div>
+<p>Bukan amaran rasmi. Jika air naik, ikut arahan pihak berkuasa. Jangan redah banjir.</p>
+<nav><a href="https://publicinfobanjir.water.gov.my/">JPS</a><a href="https://www.met.gov.my/">MET Malaysia</a><a href="tel:999">Kecemasan 999</a>
+<a href="latihan.html">Latihan komuniti</a><a href="Siaga.pdf">PDF</a><a href="windows.html">Windows</a><button onclick="print()">Cetak</button></nav>
+<div id="notis" role="alert"></div>
 <div id="isi"></div>
 <p class="k" style="margin-top:24px">Bukan amaran rasmi. Rujuk <a href="https://publicinfobanjir.water.gov.my">Public InfoBanjir JPS</a> dan <a href="https://www.met.gov.my">MET Malaysia</a>. Kecemasan: 999. Data hujan: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), Public InfoBanjir dan data.gov.my.</p>
 </main>
@@ -87,18 +96,39 @@ function jadual(kepala, baris) {
 function kad(k) {
   const a = el("article"), atas = el("div", null, "atas"); atas.append(el("h2", k.nama)); a.append(atas);
   if (k.contoh) a.append(el("p", "Lokasi contoh. Tukar koordinat dan ambang dalam kawasan.json.", "k"));
+  k.met.forEach(m => { const n = el("div", null, "notis"); n.append(el("strong", "MET Malaysia: " + m.tajuk), el("p", m.teks)); a.append(n); });
   if (k.ralat) { atas.append(el("strong", "TIDAK DIKETAHUI")); a.append(el("p", "Data gagal dibaca: " + k.ralat + ". Ini tidak bermaksud keadaan normal.")); return a; }
+  if (D.demo) atas.append(el("strong", "SIMULASI"));
   atas.append(lencana(k.tahap, true));
   const s = k.sebab;
-  a.append(el("p", s ? `Risiko dalam ${s.dari}-${s.hingga} jam. Puncak dijangka sekitar ${masa(s.masa_puncak)}: ${s.hujan_mm} mm dalam ${s.tetingkap_jam} jam, berbanding ambang ${s.ambang_mm} mm.` : "Ramalan hujan jauh di bawah ambang banjir."));
+  a.append(el("p", s ? `Risiko dalam ${s.dari}-${s.hingga} jam. Puncak dijangka sekitar ${masa(s.masa_puncak)}: ${s.hujan_mm} mm dalam ${s.tetingkap_jam} jam, berbanding ambang ${s.ambang_mm} mm.` : "Ramalan belum mencetuskan amaran model. Risiko setempat masih boleh berlaku."));
   if (!k.ambang_disahkan) a.append(el("p", "Ambang kawasan ini belum dikalibrasi dengan kejadian banjir sebenar.", "k"));
-  k.met.forEach(m => { const n = el("div", null, "notis"); n.append(el("strong", "MET Malaysia: " + m.tajuk), el("p", m.teks)); a.append(n); });
+
   a.append(el("h3", `Hujan terkumpul ${k.tetingkap_carta} jam (mm)`), carta(k));
   a.append(el("h3", "Risiko mengikut tempoh"), jadual(["Tempoh","Tahap","Kebarangkalian","Hujan / ambang","Masa puncak"],
     k.tempoh.map(t => [t.hingga <= 72 ? `${t.dari}-${t.hingga} jam` : `Hari ${t.dari/24+1}-${t.hingga/24}`, lencana(t.tahap), t.kebarangkalian == null ? "-" : t.kebarangkalian + "%", `${t.hujan_mm} / ${t.ambang_mm} mm (${t.tetingkap_jam} jam)`, masa(t.masa_puncak)])));
   if (k.stesen.length) a.append(el("h3", "Bacaan stesen JPS berdekatan"), jadual(["Stesen","Jarak","Hujan hari ini","Aras sungai","Masa bacaan"],
     k.stesen.map(s => [s.nama, s.jarak_km + " km", s.hujan_hari_ini + " mm", s.aras || "-", s.masa.replace("T", " ")])));
-  const dua = el("div", null, "dua"); [["Persediaan jabatan","jabatan"],["Persediaan penghuni","penghuni"]].forEach(([t, n]) => { const x = el("div"); x.append(el("h3", t), senarai(D.tindakan[k.tahap][n])); dua.append(x); }); a.append(dua);
+  const dua = el("div", null, "dua");
+  for (const [tajuk, peranan] of [["Agensi", "jabatan"], ["Penghuni", "penghuni"]]) {
+    const bahagian = el("section"), kira = el("output");
+    const tugas = D.tindakan[k.tahap][peranan];
+    const kemas = () => {
+      kira.textContent = bahagian.querySelectorAll(":checked").length + " / " + tugas.length + " selesai";
+    };
+    bahagian.append(el("h3", tajuk), kira);
+    for (const teks of tugas) {
+      const label = el("label"), kotak = el("input");
+      kotak.type = "checkbox";
+      kotak.autocomplete = "off";
+      kotak.onchange = kemas;
+      label.append(kotak, teks);
+      bahagian.append(label);
+    }
+    kemas();
+    dua.append(bahagian);
+  }
+  a.append(dua, el("p", "Tanda semak untuk sesi ini sahaja. Tiada laporan dihantar.", "k"));
   const dt = el("details"); dt.append(el("summary", "Data setiap jam"), jadual(["Masa","Hujan (mm)",`Terkumpul ${k.tetingkap_carta} jam (mm)`], k.jam.map(r => [masa(r[0]), String(r[1]), String(r[2])]))); a.append(dt);
   k.nota.forEach(n => a.append(el("p", "Nota: " + n, "k")));
   return a;
@@ -108,8 +138,20 @@ if (!D) notis("Tiada data. Jalankan: python banjir.py semak");
 else {
   document.getElementById("masa").textContent = "Dikemas kini " + D.dijana.replace("T", " ") + " (waktu Malaysia)";
   if (D.demo) notis("DATA DEMO REKAAN. Bukan ramalan sebenar.", true);
-  const umur = (Date.now() - new Date(D.dijana + "+08:00")) / 36e5;
-  if (umur > 3) notis(`Data sudah berusia ${Math.floor(umur)} jam. Jangan bergantung pada status di bawah.`, true);
+
+
+  if (!D.demo) {
+    const semakUmur = () => {
+      const umur = (Date.now() - new Date(D.dijana + "+08:00")) / 36e5;
+      if (!(umur >= -0.1 && umur <= 3) && !document.getElementById("isi").hidden) {
+        document.getElementById("isi").hidden = true;
+        notis("STATUS TIDAK DIKETAHUI. Data melebihi tiga jam atau masa tidak sah. Jalankan semakan baharu dan rujuk JPS serta MET Malaysia.", true);
+      }
+    };
+    semakUmur();
+    setInterval(semakUmur, 60000);
+    document.addEventListener("visibilitychange", semakUmur);
+  }
   const susun = k => k.ralat ? 9 : k.tahap;
   [...D.kawasan].sort((a, b) => susun(b) - susun(a)).forEach(k => document.getElementById("isi").append(kad(k)));
 }

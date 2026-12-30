@@ -1,5 +1,16 @@
 # Amaran Banjir Kilat
 
+## Mula di Windows
+
+[Muat turun ZIP GitHub](https://github.com/suwari2000/amaran-banjir-kilat/archive/refs/heads/main.zip) · [Python Windows](https://www.python.org/downloads/windows/) · [Senarai semak PDF](docs/Siaga.pdf)
+
+1. Klik kanan ZIP → **Extract All**. Pasang Python 3.12 atau lebih baharu.
+2. Klik dua kali **Mula.cmd**. Pilih **1** untuk simulasi, **2** untuk tetapan lokasi dan **3** untuk satu semakan dalam talian. Pilih **4** untuk latihan komuniti. Buka **docs/windows.html** untuk panduan lengkap. Pada Linux atau macOS, jalankan `python3 mula.py`.
+3. Menu tidak menghantar Telegram. Lokasi menu disimpan dalam kawasan.tempatan.json dan tidak menukar konfigurasi GitHub Actions. Setiap semakan menghantar koordinat kepada Open-Meteo dan menggantikan docs/data.js. Jangan kongsikan fail ini jika mengandungi lokasi sensitif.
+
+**Sumbangan** — Lihat [panduan penyumbang](CONTRIBUTING.md). [Lesen MIT](LICENSE) meliputi kod projek. Terma sumber data pihak ketiga kekal terpakai.
+
+
 Amaran awal untuk kawasan rendah yang banjir selepas hujan lebat beberapa jam, bukan hujan berhari-hari.
 
 Sistem ini menyemak ramalan hujan setiap jam, mengira hujan terkumpul 1, 3, 6 dan 8 jam, dan membandingkannya dengan ambang banjir kawasan. Amaran serta senarai persediaan untuk jabatan dan penghuni dihantar melalui Telegram.
