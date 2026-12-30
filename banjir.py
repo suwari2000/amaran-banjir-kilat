@@ -101,6 +101,91 @@ def ambil_amaran_met():
     return d
 
 
+def ambil_jps():
+    # Fail yang digunakan oleh laman Public InfoBanjir sendiri. Tidak didokumenkan, jadi boleh berubah.
+    d = ambil("https://publicinfobanjir.water.gov.my/wp-content/themes/enlighten/data/latestreadings.json")
+    if not isinstance(d, list) or not d:
+        raise RalatData("format data JPS tidak dijangka")
+    return d
+
+
+def nombor(v):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) and x > -9000 else None
+
+
+def jarak_km(lat1, lon1, lat2, lon2):
+    a, b = math.radians(lat1), math.radians(lat2)
+    h = math.sin((b - a) / 2) ** 2 + math.cos(a) * math.cos(b) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
+    return 12742 * math.asin(math.sqrt(h))
+
+
+def stesen_berdekatan(data, k, kini, tetapan):
+    """Stesen hujan JPS terdekat yang bacaannya masih segar."""
+    hasil = []
+    for x in data:
+        lat, lon, harian = (nombor(x.get(n)) for n in ("latitude", "longitude", "cum_daily"))
+        if None in (lat, lon, harian) or harian < 0:
+            continue
+        j = jarak_km(k["lat"], k["lon"], lat, lon)
+        if j > tetapan["radius_km"]:
+            continue
+        try:
+            masa = datetime.strptime(str(x.get("rf_date_time")), "%d/%m/%Y %H:%M")
+        except ValueError:
+            continue
+        if not timedelta(minutes=-30) <= kini - masa <= timedelta(hours=tetapan["had_umur_jam"]):
+            continue
+        hasil.append({"id": "%s|%s" % (x.get("station_id"), x.get("station_name")), "nama": x.get("station_name") or "?", "jarak_km": round(j, 1),
+                      "masa": masa.isoformat(timespec="minutes"), "hujan_hari_ini": round(harian, 1),
+                      "aras": x.get("wl_severity_level") or None})
+    return sorted(hasil, key=lambda x: x["jarak_km"])[:tetapan["bil_stesen"]]
+
+
+def kemas_tolok(lama, stesen, kini):
+    """Simpan bacaan terkumpul harian setiap stesen bagi 30 jam terakhir."""
+    baru = {}
+    for sid, bacaan in (lama or {}).items():
+        b = [x for x in bacaan if kini - datetime.fromisoformat(x[0]) <= timedelta(hours=30)]
+        if b:
+            baru[sid] = b
+    for x in stesen:
+        b = baru.setdefault(x["id"], [])
+        if not b or x["masa"] > b[-1][0]:
+            b.append([x["masa"], x["hujan_hari_ini"]])
+    return baru
+
+
+def hujan_tolok(tolok):
+    """Tukar bacaan terkumpul kepada hujan sejam. Kunci ialah masa tamat jam, sama seperti Open-Meteo."""
+    maks = {}
+    for bacaan in tolok.values():
+        jam = {}
+        for (t0, v0), (t1, v1) in zip(bacaan, bacaan[1:]):
+            a, b = datetime.fromisoformat(t0), datetime.fromisoformat(t1)
+            tambah = v1 - v0 if v1 >= v0 else v1  # jumlah harian bermula semula pada tengah malam
+            tempoh = (b - a).total_seconds()
+            if tempoh <= 0 or tambah <= 0 or tambah / max(tempoh / 3600, 0.25) > 200:  # bacaan rosak
+                continue
+            t = a
+            while t < b:
+                tamat = t.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+                had = min(tamat, b)
+                jam[tamat] = jam.get(tamat, 0) + tambah * (had - t).total_seconds() / tempoh
+                t = had
+        for t, v in jam.items():
+            maks[t] = max(maks.get(t, 0), v)
+    return maks
+
+
+def gabung(masa, hujan, cerapan):
+    """Guna nilai lebih tinggi antara model dan tolok hujan, supaya hujan sebenar tidak terlepas."""
+    return [max(h or 0, cerapan[t]) if t in cerapan else h for t, h in zip(masa, hujan)]
+
+
 def tapis_met(amaran, kata_kunci, kini):
     hasil, dilihat = [], set()
     for a in amaran:
@@ -313,7 +398,7 @@ def waktu_kini(konfig):
 
 def asas(k):
     return {"id": k["id"], "nama": k["nama"], "contoh": bool(k.get("contoh")), "lat": k["lat"], "lon": k["lon"],
-            "ambang_disahkan": bool(k.get("ambang_disahkan")), "ralat": None, "nota": [], "met": [], "tahap": None}
+            "ambang_disahkan": bool(k.get("ambang_disahkan")), "ralat": None, "nota": [], "met": [], "stesen": [], "tahap": None}
 
 
 def semak():
@@ -323,17 +408,33 @@ def semak():
         met, ralat_met = ambil_amaran_met(), None
     except RalatData as e:
         met, ralat_met = [], str(e)
+    try:
+        jps, ralat_jps = ambil_jps(), None
+    except RalatData as e:
+        jps, ralat_jps = [], str(e)
+    fail = AKAR / "keadaan" / "keadaan.json"
+    keadaan = json.loads(fail.read_text(encoding="utf-8")) if fail.exists() else {}
     hasil = []
     for k in konfig["kawasan"]:
         h = asas(k)
+        h["stesen"] = stesen_berdekatan(jps, k, kini, t["jps"])
+        rekod = keadaan.setdefault(k["id"], {})
+        rekod["tolok"] = kemas_tolok(rekod.get("tolok"), h["stesen"], kini)
+        cerapan = hujan_tolok(rekod["tolok"])
+        if ralat_jps:
+            h["nota"].append("Tolok hujan JPS tidak dapat dibaca: " + ralat_jps)
+        elif not h["stesen"]:
+            h["nota"].append("Tiada tolok hujan JPS yang aktif dalam %s km. Hujan semasa hanya anggaran model."
+                             % t["jps"]["radius_km"])
         try:
             masa, hujan = ambil_ramalan(k)
+            hujan = gabung(masa, hujan, cerapan)
             ens = []
             for m in t["model_ensemble"]:
                 try:
                     tm, ahli = ambil_ensemble(k, m)
                     if ahli:
-                        ens.append((tm, ahli))
+                        ens.append((tm, [gabung(tm, a, cerapan) for a in ahli]))
                 except RalatData as e:
                     h["nota"].append("Model %s tiada (%s)" % (m, e))
             if not ens:
@@ -356,8 +457,6 @@ def semak():
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(md)
 
-    fail = AKAR / "keadaan" / "keadaan.json"
-    keadaan = json.loads(fail.read_text(encoding="utf-8")) if fail.exists() else {}
     gagal = False
     for h in hasil:
         lama = keadaan.get(h["id"], {})
@@ -374,7 +473,7 @@ def semak():
                 gagal = True
                 continue  # keadaan tidak dikemas kini supaya dicuba lagi
         keadaan[h["id"]] = {"tahap": lama.get("tahap", 0) if h["ralat"] else h["tahap"],
-                            "ralat": bool(h["ralat"]), "dihantar": dihantar}
+                            "ralat": bool(h["ralat"]), "dihantar": dihantar, "tolok": lama["tolok"]}
     fail.parent.mkdir(exist_ok=True)
     fail.write_text(json.dumps(keadaan, indent=1), encoding="utf-8")
     # Larian ditanda gagal supaya GitHub memaklumkan pemilik repo.

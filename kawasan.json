@@ -5,6 +5,7 @@
     "nisbah_tahap": {"berjaga": 0.5, "amaran": 0.75, "bahaya": 1.0},
     "kebarangkalian_tahap": {"berjaga": 10, "amaran": 30, "bahaya": 50},
     "kebasahan": {"jam": 72, "hujan_penuh_mm": 100, "potongan_maks": 0.25},
+    "jps": {"radius_km": 10, "bil_stesen": 3, "had_umur_jam": 3},
     "ulang_amaran_jam": 6
   },
   "kawasan": [

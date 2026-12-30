@@ -25,7 +25,7 @@ Tahap ramalan jauh dihadkan kerana lokasi dan masa hujan lebat tempatan belum pa
 | AMARAN | 75% | 30% |
 | BAHAYA | 100% | 50% |
 
-- Hujan yang sudah turun dalam tetingkap 8 jam turut dikira (anggaran model, bukan bacaan tolok hujan).
+- Hujan yang sudah turun turut dikira. Bacaan sehingga tiga tolok hujan JPS dalam 10 km direkod setiap jam dan digabungkan dengan ramalan. Nilai lebih tinggi antara model dan tolok digunakan.
 - Ambang diturunkan sehingga 25% jika tanah sudah basah akibat hujan 72 jam sebelumnya.
 - Kebarangkalian ialah purata beberapa model ensemble.
 - Jika data gagal dibaca, status menjadi **TIDAK DIKETAHUI**, bukan NORMAL.
@@ -71,7 +71,13 @@ Di GitHub, workflow **Semak banjir** berjalan setiap jam. Ringkasan status dipap
 
 ## Had sistem
 
-- Model cuaca melihat grid beberapa kilometer hingga berpuluh kilometer, jadi ribut petir setempat boleh terlepas. Tolok hujan dan sensor aras air di tapak ialah penambahbaikan paling bernilai.
+- Model cuaca melihat grid beberapa kilometer hingga berpuluh kilometer, jadi ribut petir setempat boleh terlepas. Tolok hujan JPS membantu selepas hujan bermula, tetapi stesen terdekat mungkin beberapa kilometer jauhnya. Sensor aras air di tapak ialah penambahbaikan paling bernilai.
+- Data stesen JPS dibaca daripada fail laman Public InfoBanjir yang tidak didokumenkan. Jika ia berubah, sistem terus berjalan dengan ramalan sahaja dan memaparkan nota.
+- Hujan antara bacaan terakhir hari ini dan tengah malam tidak dapat dikira daripada tolok JPS.
 - Hanya hujan dikira. Air pasang, limpahan sungai, pelepasan empangan dan longkang tersumbat tidak dimodelkan.
 - Jadual GitHub Actions boleh lewat atau terlepas. Jangan jadikan ini satu-satunya saluran amaran.
 - Open-Meteo percuma untuk kegunaan bukan komersial. Semak syaratnya sebelum penggunaan rasmi jabatan.
+
+## Projek rujukan
+
+Cara membaca data stesen JPS dirujuk daripada [malaysia-flood-map](https://github.com/MoistMalone76/malaysia-flood-map) (lesen MIT). Kod dalam repo ini ditulis semula. Projek itu juga sesuai jika anda perlukan peta aras sungai seluruh negara.
