@@ -1,161 +1,44 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ms">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Amaran Banjir Kilat</title>
-<style>
-:root{--bg:#f4f5f3;--kad:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--garis:#dddcd7;--siri:#2a78d6;--had:#d03b3b;
---t0:#0ca30c;--t1:#fab219;--t2:#ec835a;--t3:#d03b3b}
-@media(prefers-color-scheme:dark){:root{--bg:#0d0d0d;--kad:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--garis:#383835;--siri:#3987e5;--had:#e66767}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
-main{max-width:980px;margin:auto;padding:24px 16px 48px}
-h1{font-size:1.5rem;margin:0}h2{font-size:1.25rem;margin:0}h3{font-size:1rem;margin:24px 0 8px}
-p{margin:4px 0}.k{color:var(--ink2);font-size:.9rem}
-.notis{border:2px solid var(--t1);border-radius:8px;padding:10px 14px;margin:12px 0;background:var(--kad)}
-.notis.teruk{border-color:var(--t3)}
-article{background:var(--kad);border:1px solid var(--garis);border-radius:12px;padding:20px;margin-top:20px}
-.atas{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
-.tahap{display:inline-flex;align-items:center;gap:8px;font-weight:700}
-.tahap.besar{font-size:1.4rem}
-.tahap i{width:.85em;height:.85em;border-radius:50%;flex:none}
-.jadual{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}
-th,td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--garis);white-space:nowrap}
-th{color:var(--ink2);font-weight:600}td{font-variant-numeric:tabular-nums}
-.dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px}
-ul{margin:0;padding-left:20px}
-.carta{position:relative}svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{fill:var(--ink2);font-size:12px}
-.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--kad);border-radius:6px;padding:6px 10px;font-size:.82rem;max-width:100%}
-details{margin-top:12px}summary{cursor:pointer}a{color:var(--siri)}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-nav a,button{padding:9px 13px;background:#09585c;color:white;border:0;border-radius:8px;font:inherit;cursor:pointer}
-article{overflow-wrap:anywhere}
-.dua label{display:flex;gap:8px;padding:7px 0}
-input{min-width:20px;height:20px;accent-color:#09585c}
-@media print{nav,button{display:none}}
-</style>
+<title>Cuaca Malaysia · Siaga Banjir</title>
+<link rel="stylesheet" href="peta.css">
+<script defer src="lokasi.js"></script>
+<script defer src="peta.js"></script>
 </head>
 <body>
-<main>
-<h1>Simulasi banjir kilat</h1><strong>Latihan sahaja · Data rekaan · Tiada kemas kini langsung</strong>
-<p class="k" id="masa"></p>
-<p>Bukan amaran rasmi. Jika air naik, ikut arahan pihak berkuasa. Jangan redah banjir.</p>
-<nav><a href="https://publicinfobanjir.water.gov.my/">JPS</a><a href="https://www.met.gov.my/">MET Malaysia</a><a href="tel:999">Kecemasan 999</a>
-<a href="latihan.html">Latihan komuniti</a><a href="Siaga.pdf">PDF</a><a href="windows.html">Windows</a><button onclick="print()">Cetak</button></nav>
-<div id="notis" role="alert"></div>
-<div id="isi"></div>
-<p class="k" style="margin-top:24px">Bukan amaran rasmi. Rujuk <a href="https://publicinfobanjir.water.gov.my">Public InfoBanjir JPS</a> dan <a href="https://www.met.gov.my">MET Malaysia</a>. Kecemasan: 999. Data hujan: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), Public InfoBanjir dan data.gov.my.</p>
-</main>
-<script>window.DATA_BANJIR = {"dijana": "2026-12-30T22:08", "demo": true, "tahap": ["NORMAL", "BERJAGA-JAGA", "AMARAN", "BAHAYA"], "tindakan": {"0": {"jabatan": ["Teruskan pemantauan biasa.", "Pastikan jadual cuci longkang dipatuhi."], "penghuni": ["Tiada tindakan khas.", "Simpan nombor kecemasan dan pelan laluan keluar."]}, "1": {"jabatan": ["Periksa longkang, pembetung, perangkap sampah dan pintu air.", "Uji pam, genset dan bahan api.", "Sahkan pegawai bertugas dan senarai penghuni rentan."], "penghuni": ["Bersihkan longkang di hadapan rumah.", "Cas telefon, power bank dan lampu suluh.", "Simpan dokumen penting dalam beg kalis air."]}, "2": {"jabatan": ["Tempatkan pam dan petugas di titik rendah.", "Maklumkan kepada JPS, PBT dan APM.", "Sediakan PPS dan penghalang jalan."], "penghuni": ["Naikkan barang elektrik dan perabot.", "Alihkan kenderaan ke kawasan tinggi.", "Bantu warga emas, OKU dan kanak-kanak bersiap awal."]}, "3": {"jabatan": ["Aktifkan bilik gerakan dan PPS.", "Tutup jalan di kawasan rendah.", "Mulakan pemindahan awal, utamakan golongan rentan."], "penghuni": ["Bersedia berpindah segera dan patuhi arahan pihak berkuasa.", "Matikan bekalan elektrik utama hanya jika lantai kering dan selamat.", "Jangan redah air banjir. Kecemasan: 999."]}}, "kawasan": [{"id": "contoh", "nama": "Kawasan Contoh", "contoh": true, "lat": 2.9264, "lon": 101.6964, "ambang_disahkan": false, "ralat": null, "nota": [], "met": [], "stesen": [], "tahap": 3, "sebab": {"dari": 12, "hingga": 24, "tahap": 3, "nisbah": 1.17, "kebarangkalian": 57, "masa_puncak": "2026-12-31T21:00", "tetingkap_jam": 8, "hujan_mm": 102.0, "ambang_mm": 87.4}, "tempoh": [{"dari": 0, "hingga": 12, "tahap": 0, "nisbah": 0.02, "kebarangkalian": 0, "masa_puncak": "2026-12-30T22:00", "tetingkap_jam": 8, "hujan_mm": 1.5, "ambang_mm": 88.0}, {"dari": 12, "hingga": 24, "tahap": 3, "nisbah": 1.17, "kebarangkalian": 57, "masa_puncak": "2026-12-31T21:00", "tetingkap_jam": 8, "hujan_mm": 102.0, "ambang_mm": 87.4}, {"dari": 24, "hingga": 48, "tahap": 2, "nisbah": 1.1, "kebarangkalian": 50, "masa_puncak": "2026-12-31T23:00", "tetingkap_jam": 8, "hujan_mm": 92.8, "ambang_mm": 84.7}, {"dari": 48, "hingga": 72, "tahap": 0, "nisbah": 0.07, "kebarangkalian": 0, "masa_puncak": "2027-01-02T15:00", "tetingkap_jam": 3, "hujan_mm": 3.0, "ambang_mm": 45.0}, {"dari": 72, "hingga": 168, "tahap": 0, "nisbah": 0.07, "kebarangkalian": 0, "masa_puncak": "2027-01-03T15:00", "tetingkap_jam": 3, "hujan_mm": 3.0, "ambang_mm": 45.0}], "jam": [["2026-12-30T10:00", 0.0, 0], ["2026-12-30T11:00", 0.0, 0], ["2026-12-30T12:00", 0.0, 0], ["2026-12-30T13:00", 0.0, 0], ["2026-12-30T14:00", 1.5, 1.5], ["2026-12-30T15:00", 1.5, 3.0], ["2026-12-30T16:00", 0.0, 3.0], ["2026-12-30T17:00", 0.0, 3.0], ["2026-12-30T18:00", 0.0, 3.0], ["2026-12-30T19:00", 0.0, 3.0], ["2026-12-30T20:00", 0.0, 3.0], ["2026-12-30T21:00", 0.0, 3.0], ["2026-12-30T22:00", 0.0, 1.5], ["2026-12-30T23:00", 0.0, 0], ["2026-12-31T00:00", 0.0, 0], ["2026-12-31T01:00", 0.0, 0], ["2026-12-31T02:00", 0.0, 0], ["2026-12-31T03:00", 0.0, 0], ["2026-12-31T04:00", 0.0, 0], ["2026-12-31T05:00", 0.0, 0], ["2026-12-31T06:00", 0.0, 0], ["2026-12-31T07:00", 0.0, 0], ["2026-12-31T08:00", 0.0, 0], ["2026-12-31T09:00", 0.0, 0], ["2026-12-31T10:00", 0.0, 0], ["2026-12-31T11:00", 0.2, 0.2], ["2026-12-31T12:00", 0.6, 0.8], ["2026-12-31T13:00", 1.7, 2.5], ["2026-12-31T14:00", 5.5, 8.0], ["2026-12-31T15:00", 9.4, 17.4], ["2026-12-31T16:00", 12.9, 30.3], ["2026-12-31T17:00", 17.2, 47.5], ["2026-12-31T18:00", 19.0, 66.5], ["2026-12-31T19:00", 17.2, 83.5], ["2026-12-31T20:00", 12.9, 95.8], ["2026-12-31T21:00", 7.9, 102.0], ["2026-12-31T22:00", 4.0, 100.5], ["2026-12-31T23:00", 1.7, 92.8], ["2027-01-01T00:00", 0.6, 80.5], ["2027-01-01T01:00", 0.2, 63.5], ["2027-01-01T02:00", 0.0, 44.5], ["2027-01-01T03:00", 0.0, 27.3], ["2027-01-01T04:00", 0.0, 14.4], ["2027-01-01T05:00", 0.0, 6.5], ["2027-01-01T06:00", 0.0, 2.5], ["2027-01-01T07:00", 0.0, 0.8], ["2027-01-01T08:00", 0.0, 0.2], ["2027-01-01T09:00", 0.0, 0], ["2027-01-01T10:00", 0.0, 0], ["2027-01-01T11:00", 0.0, 0], ["2027-01-01T12:00", 0.0, 0], ["2027-01-01T13:00", 0.0, 0], ["2027-01-01T14:00", 1.5, 1.5], ["2027-01-01T15:00", 1.5, 3.0], ["2027-01-01T16:00", 0.0, 3.0], ["2027-01-01T17:00", 0.0, 3.0], ["2027-01-01T18:00", 0.0, 3.0], ["2027-01-01T19:00", 0.0, 3.0], ["2027-01-01T20:00", 0.0, 3.0], ["2027-01-01T21:00", 0.0, 3.0], ["2027-01-01T22:00", 0.0, 1.5], ["2027-01-01T23:00", 0.0, 0], ["2027-01-02T00:00", 0.0, 0], ["2027-01-02T01:00", 0.0, 0], ["2027-01-02T02:00", 0.0, 0], ["2027-01-02T03:00", 0.0, 0], ["2027-01-02T04:00", 0.0, 0], ["2027-01-02T05:00", 0.0, 0], ["2027-01-02T06:00", 0.0, 0], ["2027-01-02T07:00", 0.0, 0], ["2027-01-02T08:00", 0.0, 0], ["2027-01-02T09:00", 0.0, 0], ["2027-01-02T10:00", 0.0, 0], ["2027-01-02T11:00", 0.0, 0], ["2027-01-02T12:00", 0.0, 0], ["2027-01-02T13:00", 0.0, 0], ["2027-01-02T14:00", 1.5, 1.5], ["2027-01-02T15:00", 1.5, 3.0], ["2027-01-02T16:00", 0.0, 3.0], ["2027-01-02T17:00", 0.0, 3.0], ["2027-01-02T18:00", 0.0, 3.0], ["2027-01-02T19:00", 0.0, 3.0], ["2027-01-02T20:00", 0.0, 3.0], ["2027-01-02T21:00", 0.0, 3.0], ["2027-01-02T22:00", 0.0, 1.5]], "tetingkap_carta": 8, "ambang_carta": 90.0, "lepas_ambang": "2026-12-31T19:00", "bil_ahli": 30}]};
-</script>
-<script>
-const D = window.DATA_BANJIR;
-const el = (t, teks, kelas) => { const e = document.createElement(t); if (teks != null) e.textContent = teks; if (kelas) e.className = kelas; return e; };
-const HARI = ["Ahd","Isn","Sel","Rab","Kha","Jum","Sab"];
-const masa = s => { const d = new Date(s); return `${HARI[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}, ${String(d.getHours()).padStart(2,"0")}:00`; };
-const notis = (teks, teruk) => document.getElementById("notis").append(el("div", teks, "notis" + (teruk ? " teruk" : "")));
-const lencana = (n, besar) => { const s = el("span", null, "tahap" + (besar ? " besar" : "")); const i = el("i"); i.style.background = `var(--t${n})`; s.append(i, D.tahap[n]); return s; };
-const senarai = a => { const u = el("ul"); a.forEach(x => u.append(el("li", x))); return u; };
-
-function carta(k) {
-  const kotak = el("div", null, "carta"), kecil = innerWidth < 600, W = kecil ? 360 : 900, H = kecil ? 230 : 260, L = 44, R = 12, T = 24, B = 30, d = k.jam;
-  const maks = Math.max(k.ambang_carta * 1.15, ...d.map(x => x[2])), langkah = [10,20,25,50,100,200].find(s => maks / s <= 5) || 500;
-  const atas = Math.ceil(maks / langkah) * langkah;
-  const x = i => L + i * (W - L - R) / (d.length - 1), y = v => H - B - v * (H - T - B) / atas;
-  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", `Hujan terkumpul ${k.tetingkap_carta} jam bagi 72 jam akan datang`);
-  const g = (n, a, teks) => { const e = document.createElementNS(NS, n); for (const p in a) e.setAttribute(p, a[p]); if (teks) e.textContent = teks; svg.append(e); return e; };
-  for (let v = 0; v <= atas; v += langkah) { g("line", {x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:"var(--garis)"}); g("text", {x:L-8,y:y(v)+4,"text-anchor":"end"}, String(v)); }
-  d.forEach((r, i) => { const t = new Date(r[0]); if (t.getHours() % (kecil ? 24 : 12) === 0 && x(i) < W - (kecil ? 25 : 60) && x(i) > L + 5) g("text", {x:x(i),y:H-8,"text-anchor":"middle"}, kecil ? masa(r[0]).split(",")[0] : masa(r[0])); });
-  const kini = Math.max(0, d.findIndex(r => r[0] >= D.dijana.slice(0, 13) + ":00"));
-  g("line", {x1:x(kini),x2:x(kini),y1:T,y2:H-B,stroke:"var(--ink2)"}); g("text", {x:x(kini)+6,y:T+10}, "Sekarang");
-  const titik = d.map((r, i) => `${x(i)},${y(r[2])}`).join(" L");
-  g("path", {d:`M${x(0)},${y(0)} L${titik} L${x(d.length-1)},${y(0)}Z`,fill:"var(--siri)",opacity:.12});
-  g("path", {d:`M${titik}`,fill:"none",stroke:"var(--siri)","stroke-width":2,"stroke-linejoin":"round"});
-  g("line", {x1:L,x2:W-R,y1:y(k.ambang_carta),y2:y(k.ambang_carta),stroke:"var(--had)","stroke-width":2,"stroke-dasharray":"6 4"});
-  g("text", {x:W-R,y:y(k.ambang_carta)-7,"text-anchor":"end"}, `Ambang banjir ${k.ambang_carta} mm`);
-  const garis = g("line", {y1:T,y2:H-B,stroke:"var(--ink2)",visibility:"hidden"}), bulat = g("circle", {r:5,fill:"var(--siri)",stroke:"var(--kad)","stroke-width":2,visibility:"hidden"});
-  const tip = el("div", null, "tip"); tip.hidden = true; kotak.append(svg, tip);
-  svg.onpointermove = e => { const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(d.length-1, Math.round(((e.clientX-b.left)*W/b.width-L)/((W-L-R)/(d.length-1)))));
-    garis.setAttribute("x1", x(i)); garis.setAttribute("x2", x(i)); bulat.setAttribute("cx", x(i)); bulat.setAttribute("cy", y(d[i][2]));
-    garis.setAttribute("visibility","visible"); bulat.setAttribute("visibility","visible"); tip.hidden = false;
-    tip.textContent = `${masa(d[i][0])}: ${d[i][2]} mm dalam ${k.tetingkap_carta} jam (${d[i][1]} mm jam itu)`;
-    tip.style.left = Math.max(0, Math.min(b.width - tip.offsetWidth, x(i)*b.width/W - tip.offsetWidth/2)) + "px"; };
-  svg.onpointerleave = () => { tip.hidden = true; garis.setAttribute("visibility","hidden"); bulat.setAttribute("visibility","hidden"); };
-  return kotak;
-}
-
-function jadual(kepala, baris) {
-  const b = el("div", null, "jadual"), t = el("table"), h = el("tr"); kepala.forEach(x => h.append(el("th", x)));
-  const th = el("thead"); th.append(h); const tb = el("tbody");
-  baris.forEach(r => { const tr = el("tr"); r.forEach(c => { const td = el("td"); td.append(c); tr.append(td); }); tb.append(tr); });
-  t.append(th, tb); b.append(t); return b;
-}
-
-function kad(k) {
-  const a = el("article"), atas = el("div", null, "atas"); atas.append(el("h2", k.nama)); a.append(atas);
-  if (k.contoh) a.append(el("p", "Lokasi contoh. Tukar koordinat dan ambang dalam kawasan.json.", "k"));
-  k.met.forEach(m => { const n = el("div", null, "notis"); n.append(el("strong", "MET Malaysia: " + m.tajuk), el("p", m.teks)); a.append(n); });
-  if (k.ralat) { atas.append(el("strong", "TIDAK DIKETAHUI")); a.append(el("p", "Data gagal dibaca: " + k.ralat + ". Ini tidak bermaksud keadaan normal.")); return a; }
-  if (D.demo) atas.append(el("strong", "SIMULASI"));
-  atas.append(lencana(k.tahap, true));
-  const s = k.sebab;
-  a.append(el("p", s ? `Risiko dalam ${s.dari}-${s.hingga} jam. Puncak dijangka sekitar ${masa(s.masa_puncak)}: ${s.hujan_mm} mm dalam ${s.tetingkap_jam} jam, berbanding ambang ${s.ambang_mm} mm.` : "Ramalan belum mencetuskan amaran model. Risiko setempat masih boleh berlaku."));
-  if (!k.ambang_disahkan) a.append(el("p", "Ambang kawasan ini belum dikalibrasi dengan kejadian banjir sebenar.", "k"));
-
-  a.append(el("h3", `Hujan terkumpul ${k.tetingkap_carta} jam (mm)`), carta(k));
-  a.append(el("h3", "Risiko mengikut tempoh"), jadual(["Tempoh","Tahap","Kebarangkalian","Hujan / ambang","Masa puncak"],
-    k.tempoh.map(t => [t.hingga <= 72 ? `${t.dari}-${t.hingga} jam` : `Hari ${t.dari/24+1}-${t.hingga/24}`, lencana(t.tahap), t.kebarangkalian == null ? "-" : t.kebarangkalian + "%", `${t.hujan_mm} / ${t.ambang_mm} mm (${t.tetingkap_jam} jam)`, masa(t.masa_puncak)])));
-  if (k.stesen.length) a.append(el("h3", "Bacaan stesen JPS berdekatan"), jadual(["Stesen","Jarak","Hujan hari ini","Aras sungai","Masa bacaan"],
-    k.stesen.map(s => [s.nama, s.jarak_km + " km", s.hujan_hari_ini + " mm", s.aras || "-", s.masa.replace("T", " ")])));
-  const dua = el("div", null, "dua");
-  for (const [tajuk, peranan] of [["Agensi", "jabatan"], ["Penghuni", "penghuni"]]) {
-    const bahagian = el("section"), kira = el("output");
-    const tugas = D.tindakan[k.tahap][peranan];
-    const kemas = () => {
-      kira.textContent = bahagian.querySelectorAll(":checked").length + " / " + tugas.length + " selesai";
-    };
-    bahagian.append(el("h3", tajuk), kira);
-    for (const teks of tugas) {
-      const label = el("label"), kotak = el("input");
-      kotak.type = "checkbox";
-      kotak.autocomplete = "off";
-      kotak.onchange = kemas;
-      label.append(kotak, teks);
-      bahagian.append(label);
-    }
-    kemas();
-    dua.append(bahagian);
-  }
-  a.append(dua, el("p", "Tanda semak untuk sesi ini sahaja. Tiada laporan dihantar.", "k"));
-  const dt = el("details"); dt.append(el("summary", "Data setiap jam"), jadual(["Masa","Hujan (mm)",`Terkumpul ${k.tetingkap_carta} jam (mm)`], k.jam.map(r => [masa(r[0]), String(r[1]), String(r[2])]))); a.append(dt);
-  k.nota.forEach(n => a.append(el("p", "Nota: " + n, "k")));
-  return a;
-}
-
-if (!D) notis("Tiada data. Jalankan: python banjir.py semak");
-else {
-  document.getElementById("masa").textContent = "Simulasi dijana pada " + D.dijana.replace("T", " ") + " (waktu Malaysia)";
-  if (D.demo) notis("DATA DEMO REKAAN. Bukan ramalan sebenar.", true);
-
-
-  if (!D.demo) {
-    const semakUmur = () => {
-      const umur = (Date.now() - new Date(D.dijana + "+08:00")) / 36e5;
-      if (!(umur >= -0.1 && umur <= 3) && !document.getElementById("isi").hidden) {
-        document.getElementById("isi").hidden = true;
-        notis("STATUS TIDAK DIKETAHUI. Data melebihi tiga jam atau masa tidak sah. Jalankan semakan baharu dan rujuk JPS serta MET Malaysia.", true);
-      }
-    };
-    semakUmur();
-    setInterval(semakUmur, 60000);
-    document.addEventListener("visibilitychange", semakUmur);
-  }
-  const susun = k => k.ralat ? 9 : k.tahap;
-  [...D.kawasan].sort((a, b) => susun(b) - susun(a)).forEach(k => document.getElementById("isi").append(kad(k)));
-}
-</script>
-</body>
-</html>
+<header><div class="wrap">
+<nav><b>SIAGA &nbsp; / &nbsp; MALAYSIA</b><a href="https://publicinfobanjir.water.gov.my/">JPS ↗</a><a href="https://www.met.gov.my/">MET Malaysia ↗</a><a href="latihan.html">Latihan</a><a href="demo.html">Simulasi</a></nav>
+<h1>Cuaca Malaysia</h1>
+<p>Anggaran model cuaca untuk 29 lokasi · Waktu Malaysia</p>
+<p><strong>Bukan amaran rasmi.</strong> Ikut arahan pihak berkuasa. Jangan redah banjir. Kecemasan <a href="tel:999">999</a>.</p>
+</div></header>
+<main class="wrap">
+<div class="bar"><span id="status" role="status">Menghubungi Open-Meteo…</span><button id="refresh">Muat semula</button></div>
+<noscript>Aktifkan JavaScript untuk melihat ramalan.</noscript>
+<div class="grid">
+<section>
+<div class="bar"><h2>Hujan 6 jam akan datang</h2><label><input id="low" type="checkbox"> Titik rendah ≤ 10 m</label></div>
+<p class="legend"><i></i> 0 mm <i class="light"></i> &gt;0 hingga &lt;10 <i class="wet"></i> ≥10 mm <i class="unknown"></i> Tiada data</p>
+<div class="maps">
+<div id="barat" class="map" aria-label="Semenanjung Malaysia"></div>
+<div id="timur" class="map" aria-label="Sabah, Sarawak dan Labuan"></div>
+</div>
+<p class="note">Pilih titik atau nama bandar. Dua bahagian peta menggunakan skala berbeza. Warna menunjukkan jumlah hujan model, bukan tahap banjir.</p>
+<label for="place">Lokasi ramalan</label> <select id="place"></select>
+</section>
+<section id="forecast" aria-live="polite"></section>
+</div>
+<section>
+<h2 id="count">Semua lokasi</h2>
+<p>Disusun mengikut jumlah hujan 6 jam. Pilih nama untuk melihat ramalan 7 hari.</p>
+<div class="scroll"><table><thead><tr><th>Lokasi</th><th>Cuaca kini</th><th>Hujan 6 jam</th><th>Hujan 24 jam</th><th>Ketinggian</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<footer>
+<p><b>Cara membaca peta</b> · Ketinggian ialah anggaran grid berbanding aras laut. Penapis 10 m hanya membantu mencari titik rendah. Kawasan lebih tinggi juga boleh banjir akibat limpahan sungai, lekukan tanah atau saliran tersumbat. Semak stesen JPS berhampiran sebelum bertindak.</p>
+<p>Jumlah 6 dan 24 jam dikira dari awal jam model semasa. Data diminta setiap 15 minit semasa halaman aktif. Bacaan melebihi satu jam disembunyikan. Data cuaca dan ketinggian daripada <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), dijumlahkan dan dipaparkan semula. Peta ringkas daripada <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
+<p><a href="windows.html">Panduan Windows</a> · <a href="Siaga.pdf">Senarai semak PDF</a> · <a href="https://github.com/suwari2000/amaran-banjir-kilat">Kod sumber</a></p>
+</footer>
+</main></body></html>

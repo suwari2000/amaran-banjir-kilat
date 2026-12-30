@@ -1,0 +1,45 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f6;color:#123545;font:16px/1.5 system-ui,sans-serif}
+.wrap{max-width:1210px;padding:20px;margin:auto}
+header{background:#093649;color:white;border-bottom:4px solid #3cd2b6}
+nav,.bar,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav b{margin-right:auto;letter-spacing:.1em;color:#76efcf}
+nav a,header a{color:white}
+a{color:#066365}
+h1{font-size:clamp(2em,5vw,3em);letter-spacing:-.04em;margin:20px 0 0}
+h2{font-size:1.22rem;margin:0}
+p{margin:6px 0 12px}
+.bar{justify-content:space-between}
+button,select{font:inherit;cursor:pointer;border:1px solid #bdd1d2;border-radius:9px;padding:8px 12px;background:white;color:#064d55}
+select{width:100%;margin-top:6px}
+#refresh{color:white;background:#066960}
+button:disabled{opacity:.55}
+.grid{display:grid;grid-template-columns:1.8fr 1fr;gap:16px}
+section{background:white;border:1px solid #dce6e8;padding:18px;border-radius:16px;margin-top:16px;min-width:0}
+label{font-weight:600;font-size:.93em}
+input{accent-color:#00655d;width:18px;height:18px;vertical-align:middle}
+.maps{background:#e5f3fa;border-radius:12px;display:grid;grid-template-columns:39fr 61fr;align-items:center;padding:10px;gap:10px}
+.map{position:relative;background:center/contain no-repeat}
+#barat{aspect-ratio:535/595;background-image:url(barat.svg)}
+#timur{aspect-ratio:1050/695;background-image:url(timur.svg)}
+.pin,i{background:#116956;border-radius:50%;display:inline-block;width:13px;height:13px}
+.pin{position:absolute;transform:translate(-50%,-50%);border:1.5px solid white;box-shadow:0 0 0 1px #12354566;padding:0}
+.light{background:#2484ce}.wet{background:#722cb0}.unknown{background:#828992}
+.pin:hover,.pin:focus-visible,.pin[aria-pressed=true]{z-index:1;outline:2px solid #051829;outline-offset:2px}
+.note,footer,.legend,small{color:#496272;font-size:.88rem}
+.legend{gap:6px;margin:15px 0}
+.big{font-size:2rem;font-weight:700;letter-spacing:-.04em}
+.metrics{display:flex;gap:8px;margin:12px 0}
+.metrics div{flex:1;background:#ebf6f3;padding:10px;border-radius:9px}
+.metrics b,small{display:block}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.94em;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:9px 6px;border-bottom:1px solid #e5ebef}
+th:first-child,td:first-child{text-align:left}
+td button{padding:0;text-decoration:underline;border:0;background:none;font-weight:600}
+#forecast table{font-size:.85em;white-space:normal}
+tr.selected{background:#e9f9f5}
+footer{padding:16px 4px}
+@media(max-width:890px){.grid{grid-template-columns:1fr}.wrap{padding:14px}section{padding:12px}nav b{width:100%}}
+@media(max-width:580px){.maps{grid-template-columns:1fr}#barat{width:85%;margin:auto}#timur{width:100%}.legend{font-size:.77rem}.pin{width:11px;height:11px}#forecast td{padding:8px 3px}}
+.namaPin{position:absolute;transform:translate(-50%,-140%);background:#093649;color:white;padding:3px 7px;border-radius:6px;white-space:nowrap;font-size:.77em;pointer-events:none;z-index:2}
