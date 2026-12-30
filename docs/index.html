@@ -36,7 +36,7 @@ details{margin-top:12px}summary{cursor:pointer}a{color:var(--siri)}
 <p class="k" id="masa"></p>
 <div id="notis"></div>
 <div id="isi"></div>
-<p class="k" style="margin-top:24px">Bukan amaran rasmi. Rujuk <a href="https://publicinfobanjir.water.gov.my">Public InfoBanjir JPS</a> dan <a href="https://www.met.gov.my">MET Malaysia</a>. Kecemasan: 999. Data hujan: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) dan data.gov.my.</p>
+<p class="k" style="margin-top:24px">Bukan amaran rasmi. Rujuk <a href="https://publicinfobanjir.water.gov.my">Public InfoBanjir JPS</a> dan <a href="https://www.met.gov.my">MET Malaysia</a>. Kecemasan: 999. Data hujan: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), Public InfoBanjir dan data.gov.my.</p>
 </main>
 <script src="data.js"></script>
 <script>
@@ -96,6 +96,8 @@ function kad(k) {
   a.append(el("h3", `Hujan terkumpul ${k.tetingkap_carta} jam (mm)`), carta(k));
   a.append(el("h3", "Risiko mengikut tempoh"), jadual(["Tempoh","Tahap","Kebarangkalian","Hujan / ambang","Masa puncak"],
     k.tempoh.map(t => [t.hingga <= 72 ? `${t.dari}-${t.hingga} jam` : `Hari ${t.dari/24+1}-${t.hingga/24}`, lencana(t.tahap), t.kebarangkalian == null ? "-" : t.kebarangkalian + "%", `${t.hujan_mm} / ${t.ambang_mm} mm (${t.tetingkap_jam} jam)`, masa(t.masa_puncak)])));
+  if (k.stesen.length) a.append(el("h3", "Bacaan stesen JPS berdekatan"), jadual(["Stesen","Jarak","Hujan hari ini","Aras sungai","Masa bacaan"],
+    k.stesen.map(s => [s.nama, s.jarak_km + " km", s.hujan_hari_ini + " mm", s.aras || "-", s.masa.replace("T", " ")])));
   const dua = el("div", null, "dua"); [["Persediaan jabatan","jabatan"],["Persediaan penghuni","penghuni"]].forEach(([t, n]) => { const x = el("div"); x.append(el("h3", t), senarai(D.tindakan[k.tahap][n])); dua.append(x); }); a.append(dua);
   const dt = el("details"); dt.append(el("summary", "Data setiap jam"), jadual(["Masa","Hujan (mm)",`Terkumpul ${k.tetingkap_carta} jam (mm)`], k.jam.map(r => [masa(r[0]), String(r[1]), String(r[2])]))); a.append(dt);
   k.nota.forEach(n => a.append(el("p", "Nota: " + n, "k")));
