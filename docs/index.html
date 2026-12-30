@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amaran Banjir Kilat</title>
+<style>
+:root{--bg:#f4f5f3;--kad:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--garis:#dddcd7;--siri:#2a78d6;--had:#d03b3b;
+--t0:#0ca30c;--t1:#fab219;--t2:#ec835a;--t3:#d03b3b}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0d0d;--kad:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--garis:#383835;--siri:#3987e5;--had:#e66767}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:980px;margin:auto;padding:24px 16px 48px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.25rem;margin:0}h3{font-size:1rem;margin:24px 0 8px}
+p{margin:4px 0}.k{color:var(--ink2);font-size:.9rem}
+.notis{border:2px solid var(--t1);border-radius:8px;padding:10px 14px;margin:12px 0;background:var(--kad)}
+.notis.teruk{border-color:var(--t3)}
+article{background:var(--kad);border:1px solid var(--garis);border-radius:12px;padding:20px;margin-top:20px}
+.atas{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
+.tahap{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.tahap.besar{font-size:1.4rem}
+.tahap i{width:.85em;height:.85em;border-radius:50%;flex:none}
+.jadual{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--garis);white-space:nowrap}
+th{color:var(--ink2);font-weight:600}td{font-variant-numeric:tabular-nums}
+.dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px}
+ul{margin:0;padding-left:20px}
+.carta{position:relative}svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{fill:var(--ink2);font-size:12px}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--kad);border-radius:6px;padding:6px 10px;font-size:.82rem;max-width:100%}
+details{margin-top:12px}summary{cursor:pointer}a{color:var(--siri)}
+</style>
+</head>
+<body>
+<main>
+<h1>Amaran Banjir Kilat</h1>
+<p class="k" id="masa"></p>
+<div id="notis"></div>
+<div id="isi"></div>
+<p class="k" style="margin-top:24px">Bukan amaran rasmi. Rujuk <a href="https://publicinfobanjir.water.gov.my">Public InfoBanjir JPS</a> dan <a href="https://www.met.gov.my">MET Malaysia</a>. Kecemasan: 999. Data hujan: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) dan data.gov.my.</p>
+</main>
+<script src="data.js"></script>
+<script>
+const D = window.DATA_BANJIR;
+const el = (t, teks, kelas) => { const e = document.createElement(t); if (teks != null) e.textContent = teks; if (kelas) e.className = kelas; return e; };
+const HARI = ["Ahd","Isn","Sel","Rab","Kha","Jum","Sab"];
+const masa = s => { const d = new Date(s); return `${HARI[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}, ${String(d.getHours()).padStart(2,"0")}:00`; };
+const notis = (teks, teruk) => document.getElementById("notis").append(el("div", teks, "notis" + (teruk ? " teruk" : "")));
+const lencana = (n, besar) => { const s = el("span", null, "tahap" + (besar ? " besar" : "")); const i = el("i"); i.style.background = `var(--t${n})`; s.append(i, D.tahap[n]); return s; };
+const senarai = a => { const u = el("ul"); a.forEach(x => u.append(el("li", x))); return u; };
+
+function carta(k) {
+  const kotak = el("div", null, "carta"), kecil = innerWidth < 600, W = kecil ? 360 : 900, H = kecil ? 230 : 260, L = 44, R = 12, T = 24, B = 30, d = k.jam;
+  const maks = Math.max(k.ambang_carta * 1.15, ...d.map(x => x[2])), langkah = [10,20,25,50,100,200].find(s => maks / s <= 5) || 500;
+  const atas = Math.ceil(maks / langkah) * langkah;
+  const x = i => L + i * (W - L - R) / (d.length - 1), y = v => H - B - v * (H - T - B) / atas;
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `Hujan terkumpul ${k.tetingkap_carta} jam bagi 72 jam akan datang`);
+  const g = (n, a, teks) => { const e = document.createElementNS(NS, n); for (const p in a) e.setAttribute(p, a[p]); if (teks) e.textContent = teks; svg.append(e); return e; };
+  for (let v = 0; v <= atas; v += langkah) { g("line", {x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:"var(--garis)"}); g("text", {x:L-8,y:y(v)+4,"text-anchor":"end"}, String(v)); }
+  d.forEach((r, i) => { const t = new Date(r[0]); if (t.getHours() % (kecil ? 24 : 12) === 0 && x(i) < W - (kecil ? 25 : 60) && x(i) > L + 5) g("text", {x:x(i),y:H-8,"text-anchor":"middle"}, kecil ? masa(r[0]).split(",")[0] : masa(r[0])); });
+  const kini = Math.max(0, d.findIndex(r => r[0] >= D.dijana.slice(0, 13) + ":00"));
+  g("line", {x1:x(kini),x2:x(kini),y1:T,y2:H-B,stroke:"var(--ink2)"}); g("text", {x:x(kini)+6,y:T+10}, "Sekarang");
+  const titik = d.map((r, i) => `${x(i)},${y(r[2])}`).join(" L");
+  g("path", {d:`M${x(0)},${y(0)} L${titik} L${x(d.length-1)},${y(0)}Z`,fill:"var(--siri)",opacity:.12});
+  g("path", {d:`M${titik}`,fill:"none",stroke:"var(--siri)","stroke-width":2,"stroke-linejoin":"round"});
+  g("line", {x1:L,x2:W-R,y1:y(k.ambang_carta),y2:y(k.ambang_carta),stroke:"var(--had)","stroke-width":2,"stroke-dasharray":"6 4"});
+  g("text", {x:W-R,y:y(k.ambang_carta)-7,"text-anchor":"end"}, `Ambang banjir ${k.ambang_carta} mm`);
+  const garis = g("line", {y1:T,y2:H-B,stroke:"var(--ink2)",visibility:"hidden"}), bulat = g("circle", {r:5,fill:"var(--siri)",stroke:"var(--kad)","stroke-width":2,visibility:"hidden"});
+  const tip = el("div", null, "tip"); tip.hidden = true; kotak.append(svg, tip);
+  svg.onpointermove = e => { const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(d.length-1, Math.round(((e.clientX-b.left)*W/b.width-L)/((W-L-R)/(d.length-1)))));
+    garis.setAttribute("x1", x(i)); garis.setAttribute("x2", x(i)); bulat.setAttribute("cx", x(i)); bulat.setAttribute("cy", y(d[i][2]));
+    garis.setAttribute("visibility","visible"); bulat.setAttribute("visibility","visible"); tip.hidden = false;
+    tip.textContent = `${masa(d[i][0])}: ${d[i][2]} mm dalam ${k.tetingkap_carta} jam (${d[i][1]} mm jam itu)`;
+    tip.style.left = Math.max(0, Math.min(b.width - tip.offsetWidth, x(i)*b.width/W - tip.offsetWidth/2)) + "px"; };
+  svg.onpointerleave = () => { tip.hidden = true; garis.setAttribute("visibility","hidden"); bulat.setAttribute("visibility","hidden"); };
+  return kotak;
+}
+
+function jadual(kepala, baris) {
+  const b = el("div", null, "jadual"), t = el("table"), h = el("tr"); kepala.forEach(x => h.append(el("th", x)));
+  const th = el("thead"); th.append(h); const tb = el("tbody");
+  baris.forEach(r => { const tr = el("tr"); r.forEach(c => { const td = el("td"); td.append(c); tr.append(td); }); tb.append(tr); });
+  t.append(th, tb); b.append(t); return b;
+}
+
+function kad(k) {
+  const a = el("article"), atas = el("div", null, "atas"); atas.append(el("h2", k.nama)); a.append(atas);
+  if (k.contoh) a.append(el("p", "Lokasi contoh. Tukar koordinat dan ambang dalam kawasan.json.", "k"));
+  if (k.ralat) { atas.append(el("strong", "TIDAK DIKETAHUI")); a.append(el("p", "Data gagal dibaca: " + k.ralat + ". Ini tidak bermaksud keadaan normal.")); return a; }
+  atas.append(lencana(k.tahap, true));
+  const s = k.sebab;
+  a.append(el("p", s ? `Risiko dalam ${s.dari}-${s.hingga} jam. Puncak dijangka sekitar ${masa(s.masa_puncak)}: ${s.hujan_mm} mm dalam ${s.tetingkap_jam} jam, berbanding ambang ${s.ambang_mm} mm.` : "Ramalan hujan jauh di bawah ambang banjir."));
+  if (!k.ambang_disahkan) a.append(el("p", "Ambang kawasan ini belum dikalibrasi dengan kejadian banjir sebenar.", "k"));
+  k.met.forEach(m => { const n = el("div", null, "notis"); n.append(el("strong", "MET Malaysia: " + m.tajuk), el("p", m.teks)); a.append(n); });
+  a.append(el("h3", `Hujan terkumpul ${k.tetingkap_carta} jam (mm)`), carta(k));
+  a.append(el("h3", "Risiko mengikut tempoh"), jadual(["Tempoh","Tahap","Kebarangkalian","Hujan / ambang","Masa puncak"],
+    k.tempoh.map(t => [t.hingga <= 72 ? `${t.dari}-${t.hingga} jam` : `Hari ${t.dari/24+1}-${t.hingga/24}`, lencana(t.tahap), t.kebarangkalian == null ? "-" : t.kebarangkalian + "%", `${t.hujan_mm} / ${t.ambang_mm} mm (${t.tetingkap_jam} jam)`, masa(t.masa_puncak)])));
+  const dua = el("div", null, "dua"); [["Persediaan jabatan","jabatan"],["Persediaan penghuni","penghuni"]].forEach(([t, n]) => { const x = el("div"); x.append(el("h3", t), senarai(D.tindakan[k.tahap][n])); dua.append(x); }); a.append(dua);
+  const dt = el("details"); dt.append(el("summary", "Data setiap jam"), jadual(["Masa","Hujan (mm)",`Terkumpul ${k.tetingkap_carta} jam (mm)`], k.jam.map(r => [masa(r[0]), String(r[1]), String(r[2])]))); a.append(dt);
+  k.nota.forEach(n => a.append(el("p", "Nota: " + n, "k")));
+  return a;
+}
+
+if (!D) notis("Tiada data. Jalankan: python banjir.py semak");
+else {
+  document.getElementById("masa").textContent = "Dikemas kini " + D.dijana.replace("T", " ") + " (waktu Malaysia)";
+  if (D.demo) notis("DATA DEMO REKAAN. Bukan ramalan sebenar.", true);
+  const umur = (Date.now() - new Date(D.dijana + "+08:00")) / 36e5;
+  if (umur > 3) notis(`Data sudah berusia ${Math.floor(umur)} jam. Jangan bergantung pada status di bawah.`, true);
+  const susun = k => k.ralat ? 9 : k.tahap;
+  [...D.kawasan].sort((a, b) => susun(b) - susun(a)).forEach(k => document.getElementById("isi").append(kad(k)));
+}
+</script>
+</body>
+</html>
