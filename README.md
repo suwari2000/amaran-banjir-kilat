@@ -1,5 +1,30 @@
 # Amaran Banjir Kilat
 
+**[Buka peta cuaca Malaysia](https://suwari2000.github.io/amaran-banjir-kilat/)** · [Cuba simulasi banjir](https://suwari2000.github.io/amaran-banjir-kilat/demo.html) · [JPS](https://publicinfobanjir.water.gov.my/) · [MET Malaysia](https://www.met.gov.my/)
+
+Peta boleh dibuka pada telefon atau komputer tanpa pemasangan. Pilih titik, nama dalam jadual atau senarai lokasi untuk melihat suhu, keadaan cuaca, jumlah hujan 6 dan 24 jam serta ramalan 7 hari. Jadual meletakkan jumlah hujan 6 jam tertinggi di atas.
+
+> **Ini alat kesiapsiagaan komuniti.** Peta menggunakan anggaran model cuaca. Ia tidak mengesahkan kejadian banjir, kedalaman air atau keselamatan laluan. Ikut arahan pihak berkuasa dan hubungi 999 jika nyawa terancam.
+
+## Membaca peta
+
+- **Liputan** merangkumi 29 titik rujukan di 13 negeri dan 3 Wilayah Persekutuan. Satu titik tidak mewakili seluruh daerah. Semenanjung dan Malaysia Timur dipaparkan pada skala berbeza.
+- **Titik rendah ≤ 10 m** menapis lokasi berdasarkan anggaran ketinggian grid Open-Meteo dari aras laut. Contohnya Klang, Teluk Intan dan Sibu. Nilai simpanan dalam `docs/lokasi.js` digunakan jika ketinggian tidak tersedia. Had ini ialah pilihan paparan, bukan ambang amaran rasmi. Ia tidak mengubah pengiraan Telegram. Lekukan setempat, aras sungai, saliran, air pasang dan hujan di hulu juga penting.
+- **Warna titik** menunjukkan hujan terkumpul selama 6 jam bermula dari awal jam model semasa. Hijau bermaksud 0 mm, biru melebihi 0 tetapi kurang 10 mm, ungu 10 mm atau lebih dan kelabu tiada data. Jumlah harian menggunakan hari kalendar Malaysia. Tanda sengkang menunjukkan data tiada.
+- **Kemas kini** berlaku apabila halaman dibuka, setiap 15 minit semasa aktif atau apabila butang Muat semula ditekan. Masa model boleh kekal sama antara permintaan. Data cuaca lebih sejam disembunyikan. Jika sambungan gagal, bacaan terakhir yang masih dalam had masa boleh kekal dengan notis kegagalan. Pastikan jam peranti tepat.
+- **Sumber** ialah [Open-Meteo Forecast API](https://open-meteo.com/en/docs) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) dan garis pantai Malaysia yang diringkaskan daripada [Natural Earth 1:10m](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/). Permintaan pelayar menghantar koordinat rujukan yang sama untuk semua pengguna. Tiada akses GPS diperlukan.
+
+## Peta, simulasi dan amaran setempat
+
+| Fungsi | Cara menggunakan | Sumber |
+|---|---|---|
+| Peta cuaca | Buka pautan di atas atau `docs/peta.html` | Open-Meteo melalui pelayar |
+| Latihan | Buka simulasi atau `docs/latihan.html` | Data rekaan dan senarai semak |
+| Semakan kawasan | Jalankan menu Windows atau `python banjir.py semak` | Konfigurasi kawasan, model hujan dan stesen JPS yang tersedia |
+
+GitHub Pages menerbitkan akar cabang `gh-pages`. Halaman utamanya ialah salinan `docs/peta.html` dengan pautan ke `demo.html`. Fail peta lain dikongsi dengan folder `docs` di `main`. Perubahan pada `main` tidak menerbitkan semula laman secara automatik. Jangan terbitkan `docs/data.js` daripada semakan lokasi peribadi.
+
+
 ## Mula di Windows
 
 [Muat turun ZIP GitHub](https://github.com/suwari2000/amaran-banjir-kilat/archive/refs/heads/main.zip) · [Python Windows](https://www.python.org/downloads/windows/) · [Senarai semak PDF](docs/Siaga.pdf)
@@ -10,6 +35,8 @@
 
 **Sumbangan** — Lihat [panduan penyumbang](CONTRIBUTING.md). [Lesen MIT](LICENSE) meliputi kod projek. Terma sumber data pihak ketiga kekal terpakai.
 
+
+## Pengiraan amaran setempat
 
 Amaran awal untuk kawasan rendah yang banjir selepas hujan lebat beberapa jam, bukan hujan berhari-hari.
 

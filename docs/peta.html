@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuaca Malaysia · Siaga Banjir</title>
+<link rel="stylesheet" href="peta.css">
+<script defer src="lokasi.js"></script>
+<script defer src="peta.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<nav><b>SIAGA &nbsp; / &nbsp; MALAYSIA</b><a href="https://publicinfobanjir.water.gov.my/">JPS ↗</a><a href="https://www.met.gov.my/">MET Malaysia ↗</a><a href="latihan.html">Latihan</a><a href="index.html">Dashboard</a></nav>
+<h1>Cuaca Malaysia</h1>
+<p>Anggaran model cuaca untuk 29 lokasi · Waktu Malaysia</p>
+<p><strong>Bukan amaran rasmi.</strong> Ikut arahan pihak berkuasa. Jangan redah banjir. Kecemasan <a href="tel:999">999</a>.</p>
+</div></header>
+<main class="wrap">
+<div class="bar"><span id="status" role="status">Menghubungi Open-Meteo…</span><button id="refresh">Muat semula</button></div>
+<noscript>Aktifkan JavaScript untuk melihat ramalan.</noscript>
+<div class="grid">
+<section>
+<div class="bar"><h2>Hujan 6 jam akan datang</h2><label><input id="low" type="checkbox"> Titik rendah ≤ 10 m</label></div>
+<p class="legend"><i></i> 0 mm <i class="light"></i> &gt;0 hingga &lt;10 <i class="wet"></i> ≥10 mm <i class="unknown"></i> Tiada data</p>
+<div class="maps">
+<div id="barat" class="map" aria-label="Semenanjung Malaysia"></div>
+<div id="timur" class="map" aria-label="Sabah, Sarawak dan Labuan"></div>
+</div>
+<p class="note">Pilih titik atau nama bandar. Dua bahagian peta menggunakan skala berbeza. Warna menunjukkan jumlah hujan model, bukan tahap banjir.</p>
+<label for="place">Lokasi ramalan</label> <select id="place"></select>
+</section>
+<section id="forecast" aria-live="polite"></section>
+</div>
+<section>
+<h2 id="count">Semua lokasi</h2>
+<p>Disusun mengikut jumlah hujan 6 jam. Pilih nama untuk melihat ramalan 7 hari.</p>
+<div class="scroll"><table><thead><tr><th>Lokasi</th><th>Cuaca kini</th><th>Hujan 6 jam</th><th>Hujan 24 jam</th><th>Ketinggian</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<footer>
+<p><b>Cara membaca peta</b> · Ketinggian ialah anggaran grid berbanding aras laut. Penapis 10 m hanya membantu mencari titik rendah. Kawasan lebih tinggi juga boleh banjir akibat limpahan sungai, lekukan tanah atau saliran tersumbat. Semak stesen JPS berhampiran sebelum bertindak.</p>
+<p>Jumlah 6 dan 24 jam dikira dari awal jam model semasa. Data diminta setiap 15 minit semasa halaman aktif. Bacaan melebihi satu jam disembunyikan. Data cuaca dan ketinggian daripada <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), dijumlahkan dan dipaparkan semula. Peta ringkas daripada <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
+<p><a href="windows.html">Panduan Windows</a> · <a href="Siaga.pdf">Senarai semak PDF</a> · <a href="https://github.com/suwari2000/amaran-banjir-kilat">Kod sumber</a></p>
+</footer>
+</main></body></html>
